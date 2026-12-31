@@ -1,0 +1,26 @@
+#proj {
+  position: relative; flex: 1; min-height: 0;
+  display: grid; place-items: center; container-type: size; background: #f5f8fe;
+}
+#s3 { position: absolute; inset: 0; }
+
+#cust { flex: 1; overflow: auto; padding: 16px; }
+#cust label {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid #e4ecf7;
+}
+#cust input[type=number] {
+  width: 80px; height: 36px; border: 1px solid #b9c6de; border-radius: 8px; padding: 0 8px;
+}
+
+#con { padding: 4px 10px; border-radius: 8px; color: #fff; font-size: 13px; }
+
+/* The 3D view on the whole screen, with the program buttons above it. */
+body.view-full { height: 100dvh; gap: 0; padding: 0; overflow: hidden; }
+body.view-full > header, body.view-full #work .editor, body.view-full .mobile-switch, body.view-full #see { display: none; }
+body.view-full #work { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 8px; }
+body.view-full #work .view { flex: 1; height: auto; min-height: 0; }
+body.view-full .program-bar { flex: none; }
+body.view-full .lesson-controls { padding: 6px 12px; max-height: 30%; }
+body.view-full .lesson-controls-head { margin-bottom: 4px; }
+body.view-full .view .lesson-challenge, body.view-full .view .lesson-real, body.view-full .world-controls-tip { display: none; }

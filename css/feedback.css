@@ -1,0 +1,11 @@
+#toast {
+  position: fixed; z-index: 100; right: 16px; bottom: 16px;
+  max-width: min(520px, 90vw); max-height: 40vh; overflow: auto;
+  padding: 14px 18px; border-radius: 12px; background: #14265c; color: #fff; white-space: pre-wrap;
+}
+
+dialog { margin: auto; width: min(640px, 92vw); border: 0; border-radius: 14px; padding: 16px; }
+pre {
+  background: #14265c; color: #e8f0ff; padding: 14px; border-radius: 8px;
+  max-height: 55vh; overflow: auto; margin: 10px 0;
+}

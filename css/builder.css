@@ -1,0 +1,66 @@
+.build-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.build-panel h2, .pages .panel > h2 { font-size: 22px; margin: 20px 0 10px; }
+.build-panel h3 { font-size: 17px; margin: 18px 0 10px; }
+.build-muted { color: #3d527f; font-size: 14px; line-height: 1.4; }
+.build-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid #dce6f5; }
+.build-toolbar label, .build-selection label { display: flex; align-items: center; gap: 8px; }
+.build-toolbar select, .build-toolbar input, .build-choices select, .build-selection select, .build-pin-grid select {
+  min-height: 40px; border: 1px solid #b9c6de; border-radius: 8px; padding: 0 10px; background: #fff; max-width: 100%;
+}
+.build-toolbar input { width: 180px; cursor: text; }
+.build-toolbar button:disabled { opacity: .45; cursor: default; }
+.build-more { position: relative; }
+.build-more summary, .build-pins summary, .build-workspace-info summary { cursor: pointer; font-weight: 800; padding: 8px 0; }
+.build-more > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.build-choices { display: flex; flex-wrap: wrap; gap: 20px 36px; margin-top: 16px; }
+.build-choices > div { display: flex; flex-direction: column; gap: 8px; }
+.build-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.build-options .sm, .build-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; text-decoration: none; }
+.build-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 14px; margin-top: 12px; }
+#build-view { height: 460px; border-radius: 14px; overflow: hidden; background: #f5f8fe; margin-bottom: 8px; }
+#build-view canvas { display: block; width: 100%; height: 100%; }
+.build-mounts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.build-mount { min-height: 76px; padding: 10px; border-radius: 10px; background: #f5f8fe; border: 2px solid #dce6f5; text-align: left; overflow-wrap: anywhere; }
+.build-mount b, .build-mount span { display: block; }
+.build-mount span { margin-top: 4px; font-size: 13px; color: #3d527f; }
+.build-mount.on { border-color: #0a73e8; background: #e8f1ff; }
+.build-mount.drag { border-color: #15803d; background: #e8f7ed; }
+.build-selection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 14px; border-radius: 12px; background: #fff8e1; }
+.build-selection p { margin-top: 4px; font-size: 14px; }
+.build-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.build-part { min-height: 64px; padding: 10px; border-radius: 10px; background: #e8eefb; text-align: left; cursor: grab; }
+.build-part b, .build-part small { display: block; }
+.build-part small { margin-top: 4px; color: #3d527f; font-size: 12px; }
+.build-message { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #e8f7ed; }
+.build-message.error { background: #fde8e8; color: #8a1c1c; }
+.build-warnings { padding-left: 20px; }
+.build-warnings li { margin: 6px 0; }
+.build-ok { color: #166534; }
+.wire-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: 13px; }
+.wire-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.wire-legend i { display: inline-block; width: 22px; height: 4px; border-radius: 2px; }
+.wire-scroll { overflow-x: auto; border: 1px solid #dce6f5; border-radius: 12px; background: #fff; }
+.wire-diagram { display: block; width: 100%; min-width: 680px; height: auto; }
+.wire-diagram text { font: 600 14px "Nunito Sans", "Segoe UI", sans-serif; fill: #14265c; }
+.wire-diagram .wire-head { font-weight: 800; }
+.wire-diagram .wire-small { font-size: 11px; }
+.build-pins { margin-top: 12px; }
+.build-pin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.build-pin-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.build-table { width: 100%; max-width: 600px; border-collapse: collapse; }
+.build-table th, .build-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e4ecf7; }
+.build-table th { background: #e8eefb; }
+.build-workspace-info { margin-bottom: 14px; font-size: 14px; }
+.build-workspace-info p { margin: 8px 0; }
+.build-workspace-info .build-warning { color: #8a4b00; }
+#board:disabled { opacity: .85; cursor: default; }
+
+@media (max-width: 699px), (max-width: 950px) and (max-height: 500px) {
+  .build-layout { grid-template-columns: minmax(0, 1fr); }
+  #build-view { height: 320px; }
+  .build-panel { padding: 16px; }
+  .build-toolbar label { flex-wrap: wrap; }
+}
+
+#port { min-width: 110px; }
+.build-templates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }

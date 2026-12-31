@@ -1,0 +1,9 @@
+backup/
+backend/data.sqlite
+backend/.env
+backend/content/
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+
+

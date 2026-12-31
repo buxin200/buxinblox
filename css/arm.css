@@ -1,0 +1,54 @@
+@media (min-width: 1000px) {
+  .flow-cards.flow-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.arm-card-description, .arm-card-difficulty {
+  display: block;
+  color: #52617d;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+}
+.arm-card-difficulty { color: #1456b8; font-weight: 600; }
+.arm-live {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  width: fit-content;
+  max-width: calc(100% - 20px);
+  padding: 7px 10px;
+  border: 1px solid #d5e0f2;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .94);
+  color: #243452;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.arm-settings { margin-bottom: 12px; color: #243452; font-size: 13px; }
+.arm-settings details { margin-bottom: 10px; }
+.arm-settings summary { cursor: pointer; font-weight: 600; color: #1456b8; padding: 6px 0; }
+.arm-settings p { line-height: 1.45; }
+.arm-table-scroll { overflow-x: auto; margin: 8px 0; }
+.arm-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.arm-table th, .arm-table td { padding: 5px; border-bottom: 1px solid #e0e7f3; text-align: left; white-space: nowrap; }
+.arm-table thead th { background: #f1f5fc; }
+.arm-table tbody th { text-transform: capitalize; }
+.arm-table input[type="number"] { width: 58px; padding: 4px; border: 1px solid #bdcce3; border-radius: 5px; }
+.arm-speed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.arm-speed input { width: 75px; padding: 5px; border: 1px solid #bdcce3; border-radius: 5px; }
+.arm-settings .arm-error { color: #b42318; font-weight: 600; }
+.arm-settings ul { padding-left: 20px; line-height: 1.6; }
+.arm-settings .wire-diagram { min-width: 650px; }
+@media (max-width: 699px), (max-width: 950px) and (max-height: 500px) {
+  .arm-live { top: 8px; bottom: auto; }
+  .arm-table th, .arm-table td { padding: 4px 2px; }
+  .arm-table input[type="number"] { width: 44px; }
+}
+.arm-live + .arduino-live:not([hidden]) { bottom: 48px; }
+.component-settings .component-test { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.component-settings .component-test input[type="range"] { flex: 1; min-width: 80px; }
+.component-tip { position: absolute; z-index: 10; pointer-events: none; background: #10202e; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
+.component-tip[hidden] { display: none; }

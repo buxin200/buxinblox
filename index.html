@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BuxinBlox</title>
+  <link rel="icon" href="assets/images/logo.jpg">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/feedback.css">
+  <link rel="stylesheet" href="css/flow.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link href="css/blocks.css" data-later>
+  <link href="css/preview.css" data-later>
+  <link href="css/projects.css" data-later>
+  <link href="css/builder.css" data-later>
+  <link href="css/worlds.css" data-later>
+  <link href="css/block-editor.css" data-later>
+  <link href="css/code-mode.css" data-later>
+  <link href="css/arm.css" data-later>
+  <link href="css/lessons.css" data-later>
+  <link href="css/wiring.css" data-later>
+  <link href="css/lab.css" data-later>
+  <link href="css/drone.css" data-later>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var page = q.get("page") || "";
+      var account = ["start", "signin", "school-register", "individual-register", "reset", "claim", "pay", "paid", "school", "admin"];
+      if (q.get("project") || q.get("build") || (page && account.indexOf(page) < 0)) {
+        document.querySelectorAll("link[data-later]").forEach(function (link) { link.rel = "stylesheet"; });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">
+      <img src="assets/images/logo.jpg" alt="">
+      <div>Buxin<span>Blox</span><small>Build • Learn • Innovate</small></div>
+    </a>
+    <div id="hw" class="hw">
+      <select id="board" class="h" aria-label="Board">
+        <option value="uno">Arduino Uno</option>
+        <option value="nano">Arduino Nano</option>
+        <option value="nanoold">Nano (old bootloader)</option>
+        <option value="esp32">ESP32</option>
+      </select>
+      <select id="port" class="h" aria-label="Port"></select>
+      <button id="ref" class="h blue">⟳ Refresh ports</button>
+      <button id="up" class="h go">⤒ Upload</button>
+      <button class="h blue" data-msg="1. Drag blocks from the left and snap them under “when Arduino starts”.&#10;2. Press Run to test on screen.&#10;3. Choose board and port, then press Upload.&#10;Drag a block to the trash to delete it.">? Help</button>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html?page=my-robots" data-nav="my-robots">My robots</a>
+      <label class="low-graphics" title="Simpler 3D for slower computers"><input type="checkbox" id="low-graphics"> Low graphics</label>
+    </nav>
+  </header>
+
+  <section id="pages" class="pages" hidden></section>
+
+  <main id="work" data-mobile="blocks">
+    <div class="program-bar card">
+      <button id="edit-robot" class="sm">← Edit robot</button>
+      <input id="robot-name" class="flow-name" maxlength="40" aria-label="Robot name">
+      <span id="saved-state" class="flow-saved" role="status"></span>
+      <div class="program-actions">
+        <button id="run" class="sm green">▶ Run</button>
+        <button id="pause" class="sm" disabled>⏸ Pause</button>
+        <button id="stop" class="sm" disabled>■ Stop</button>
+        <button id="step" class="sm" title="Run one block at a time">⏭ Step</button>
+        <button id="reset" class="sm">↺ Reset</button>
+        <button id="see" class="sm">View code</button>
+        <select id="speed" class="sm" aria-label="Speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+      </div>
+    </div>
+    <div class="mobile-switch flow-switch" role="tablist" aria-label="Programming view">
+      <button role="tab" data-mobile-tab="blocks" class="on" aria-selected="true">Blocks</button>
+      <button role="tab" data-mobile-tab="stage" aria-selected="false">3D</button>
+    </div>
+    <section class="card editor">
+      <div id="bk"></div>
+    </section>
+
+    <section class="card view">
+      <div class="bar">
+        <b id="title">3D</b>
+        <span id="con"></span>
+        <button id="pick" class="sm" hidden>Reset to original</button>
+        <button id="t1" class="sm blue">Preview</button>
+        <button id="t2" class="sm">Settings</button>
+        <button id="wiring-open" class="sm">Wiring</button>
+        <button id="cam" class="sm">Reset view</button>
+        <button id="full" class="sm" aria-pressed="false" title="Show the 3D view on the whole screen">⛶ Full screen</button>
+      </div>
+      <div id="proj"><div id="s3"></div></div>
+      <div id="cust" hidden>
+        <label id="test-input">Test input reads HIGH <input type="checkbox" id="btn"></label>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <b>Arduino code</b>
+    <pre id="src"></pre>
+    <button id="copy" class="sm">Copy code</button> <button id="dl" class="sm">Download .ino</button> <button id="close" class="sm">Close</button>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

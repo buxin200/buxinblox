@@ -1,0 +1,30 @@
+export default {
+  id: "l298n",
+  name: "L298N motor driver",
+  category: "drivers",
+  explain: "Lets the board control two motors. Remove the ENA and ENB jumpers so speed can be set.",
+  safety: ["Remove the ENA and ENB jumpers before using speed control.", "Connect the battery to 12V and GND, and share GND with the board."],
+  blocks: ["move forward", "move backward", "turn left", "turn right", "stop", "set motor speed"],
+  version: 1,
+  power: { logicVolts: 5, motorVolts: "7–12 V from the battery" },
+  pins: [
+    { name: "ena", kind: "pwm" },
+    { name: "in1", kind: "digital" },
+    { name: "in2", kind: "digital" },
+    { name: "enb", kind: "pwm" },
+    { name: "in3", kind: "digital" },
+    { name: "in4", kind: "digital" },
+    { name: "12v", kind: "power" },
+    { name: "gnd", kind: "ground" },
+  ],
+  mounts: [],
+  needs: ["separatePower"],
+  hasModel: true,
+  builder: {
+    role: "driver", nativeBase: "robot-car",
+    channels: [
+      { id: "left", enable: "ena", a: "in1", b: "in2", outputs: "OUT1 and OUT2", uno: [5, 8, 9], esp32: [25, 26, 27] },
+      { id: "right", enable: "enb", a: "in3", b: "in4", outputs: "OUT3 and OUT4", uno: [6, 10, 11], esp32: [32, 33, 13] },
+    ],
+  },
+};

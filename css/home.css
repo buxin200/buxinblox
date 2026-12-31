@@ -1,0 +1,60 @@
+/* Home page: a circuit-board top, three small cards, and a box of apps that open other websites. */
+body.at-home { gap: 0; }
+body.at-home .nav { display: none; }
+body.at-home .pages { padding: 0 0 32px; }
+
+.start-top { position: relative; height: 213px; margin-top: -1px; padding-top: 26px; overflow: hidden; background: #0b5fc4; }
+.start-top h1 { position: relative; color: #fff; font-size: 26px; line-height: 1.25; font-weight: 800; text-align: center; text-wrap: balance; }
+.start-traces { position: absolute; top: 0; left: 50%; width: 1400px; height: 212px; margin-left: -700px; overflow: visible; fill: none; stroke: #2b7bdc; stroke-width: 4; stroke-linejoin: round; }
+.start-traces circle { fill: #0b5fc4; }
+.start-traces .power { stroke: #ffc41f; }
+
+.start-in { position: relative; width: min(100% - 32px, 960px); margin: -132px auto 0; }
+.start-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.start-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: #fff; color: #14265c; text-decoration: none; box-shadow: 0 8px 22px #0a2f6630; }
+.start-art { display: block; height: 132px; overflow: hidden; }
+.start-art svg, .start-art img { display: block; width: 100%; height: 100%; transition: transform .2s ease-out; }
+.start-art img { object-fit: contain; }
+.start-card:hover .start-art > * { transform: scale(1.06); }
+.start-art.lab { display: block; padding: 0; background: #ffd863; }
+.start-art.projects { background: #b5e5c8; }
+.start-art.create { background: #b4d4ff; }
+.start-art.drone { background: #ffc9b0; }
+.start-art.drone img { height: 116%; margin-top: -5%; }
+.start-art.projects img { height: 120%; margin-top: -4.5%; }
+.start-art.create img { height: 122%; margin-top: -7%; }
+.start-text { padding: 12px 16px 15px; }
+.start-text b { display: block; font-size: 17px; font-weight: 800; line-height: 1.25; }
+.start-text small { display: block; margin-top: 3px; color: #4a5d85; font-size: 13px; font-weight: 600; line-height: 1.35; }
+
+.home-apps { margin-top: 20px; padding: 14px 16px 16px; border-radius: 18px; background: #fff; box-shadow: 0 4px 16px #1b4a8a1a; }
+.home-apps h2 { margin-bottom: 10px; font-size: 17px; line-height: 1.25; }
+.home-apps-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.home-app { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--app) 9%, #fff); color: #14265c; font-size: 13px; font-weight: 700; line-height: 1.25; text-align: left; text-decoration: none; transition: background .15s; }
+.home-app:hover { background: color-mix(in srgb, var(--app) 18%, #fff); }
+.home-app-icon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--app); }
+.home-app-icon svg { width: 21px; height: 21px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.start-card:focus-visible, .home-app:focus-visible { outline: 3px solid #14265c; outline-offset: 3px; }
+
+/* The power reaches the breadboard once, and its LED lights up. */
+@media (prefers-reduced-motion: no-preference) {
+  .start-traces .power { stroke-dasharray: 1; animation: start-power .9s ease-in-out both; }
+  .start-glow { animation: start-glow .35s .8s ease-out both; }
+}
+@keyframes start-power { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes start-glow { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 680px) {
+  .start-top { padding-top: 20px; }
+  .start-top h1 { font-size: 21px; }
+  .start-in { width: calc(100% - 24px); margin-top: -146px; }
+  .start-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .start-card { border-radius: 14px; }
+  .start-art { height: 88px; }
+  .start-text { padding: 9px 6px 11px; text-align: center; }
+  .start-text b { font-size: 14px; }
+  .start-text small { display: none; }
+  .home-apps { margin-top: 16px; padding: 14px 12px 12px; }
+  .home-apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .home-app { gap: 8px; padding: 7px 8px; }
+}

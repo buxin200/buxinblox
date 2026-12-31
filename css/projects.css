@@ -1,0 +1,8 @@
+#pop { display: flex; gap: 10px; overflow-x: auto; margin: 0 12px; flex: none; padding-bottom: 4px; }
+
+.pj { flex: 1 0 128px; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 6px #1b4a8a26; font-size: 13px; }
+.pj img { width: 100%; height: clamp(52px, 9vh, 90px); object-fit: cover; display: block; }
+.pj span { display: block; padding: 5px 4px; }
+.pj .soon-label { display: block; padding: 0 4px 6px; font-size: 12px; color: #8a5a00; }
+.pj br { display: none; }
+.pj.active { outline: 3px solid #0a73e8; outline-offset: -3px; }

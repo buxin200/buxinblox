@@ -1,0 +1,48 @@
+/* Build a Drone: choosing parts */
+.drone-build { width: min(100%, 1280px); padding-top: 4px; }
+.drone-build-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 14px; }
+.drone-build-head h1 { margin: 0; font-size: 24px; }
+.drone-build-head p { flex: 1 1 240px; color: #9a3412; font-size: 15px; line-height: 1.4; }
+.drone-build-head p.yes { color: #15803d; }
+.drone-columns { display: grid; grid-template-columns: minmax(320px, 430px) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.drone-list, .drone-preview { background: #fff; border-radius: 16px; padding: 14px; min-width: 0; box-shadow: 0 2px 10px #1b4a8a14; }
+.drone-list { height: clamp(420px, calc(100dvh - 270px), 900px); overflow-y: auto; }
+.drone-list h2 { font-size: 16px; }
+.drone-list-head { display: flex; align-items: center; justify-content: space-between; }
+.drone-list ul { list-style: none; margin: 8px 0 18px; }
+.drone-list ul:last-child { margin-bottom: 0; }
+.drone-part { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #e4ecf7; }
+.drone-part img { width: 64px; height: 46px; object-fit: contain; border-radius: 8px; background: #f5f8fe; }
+.drone-part.on img { background: #dcefe3; }
+.drone-part b { display: block; font-size: 15px; }
+.drone-part b span { color: #4a5d85; font-weight: 600; }
+.drone-part small { display: block; color: #4a5d85; font-size: 13px; font-weight: 500; line-height: 1.35; }
+.drone-part button { min-width: 76px; }
+.drone-part.later button { color: #6b7a99; }
+.drone-base { min-width: 76px; color: #15803d; font-size: 13px; text-align: center; }
+.drone-preview { display: flex; flex-direction: column; gap: 10px; }
+.drone-view { flex: 1; min-height: 320px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: #f5f8fe; text-align: center; }
+.drone-preview label { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.drone-preview input { flex: 1; max-width: 320px; accent-color: #0b5fc4; }
+.drone-note { margin-top: 12px; color: #4a5d85; font-size: 13px; font-weight: 500; line-height: 1.45; }
+
+/* Flying */
+body.drone-program #hw, body.drone-program #con, body.drone-program #wiring-open, body.drone-program #test-input,
+body.drone-program #arduino-download, body.drone-program #code-download, body.drone-program .arduino-help { display: none; }
+body.drone-program .nav { margin-left: auto; }
+#drone-cut { background: #c81e1e; color: #fff; }
+.drone-panel { position: absolute; inset: 10px 10px auto; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none; }
+.drone-panel > * { pointer-events: auto; }
+.drone-panel .flow-switch { margin: 0; }
+.drone-panel .flow-switch button { min-height: 34px; padding: 4px 12px; font-size: 14px; }
+.drone-panel label, .drone-readings { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border-radius: 10px; background: #fff; font-size: 13px; }
+.drone-panel select { height: 28px; padding: 0 6px; }
+.drone-readings { font-variant-numeric: tabular-nums; pointer-events: none; }
+
+@media (max-width: 699px), (max-width: 950px) and (max-height: 500px) {
+  .drone-columns { grid-template-columns: minmax(0, 1fr); }
+  .drone-preview { order: -1; position: sticky; top: 0; z-index: 2; padding: 10px; }
+  .drone-view { min-height: 0; height: 240px; flex: none; }
+  .drone-list { height: auto; }
+  .drone-build-head h1 { width: 100%; font-size: 21px; }
+}

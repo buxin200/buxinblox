@@ -1,0 +1,22 @@
+// Card text for Pick a Project. Paid lesson programs are served by the backend.
+export const LESSON_CARDS = {
+  "blinking-led": { title: "Blinking LED", difficulty: "Easy", minutes: 10, goal: "Blink an LED safely through a 220 Ω resistor." },
+  "night-light": { title: "Automatic Night Light", difficulty: "Easy", minutes: 15, goal: "Use a light sensor to switch on an LED at night and off during the day." },
+  "pedestrian-crossing": { title: "Pedestrian Crossing", difficulty: "Easy", minutes: 15, goal: "Stop cars with red, yellow and green lights and beep while people cross." },
+  "motion-alarm": { title: "Motion Alarm", difficulty: "Easy", minutes: 20, goal: "Sound a buzzer and light an LED when motion is detected and the alarm switch is on." },
+  "automatic-door": { title: "Automatic Door", difficulty: "Medium", minutes: 30, goal: "Open the door when a person is closer than 30 cm and close it when they leave." },
+  "parking-assistant": { title: "Parking Assistant", difficulty: "Medium", minutes: 30, goal: "Show the distance to the wall and beep faster as the car gets closer." },
+  "smart-window": { title: "Smart Window", difficulty: "Medium", minutes: 30, goal: "Close the window when the rain sensor gets wet and open it when the sensor is dry." },
+  "weather-station": { title: "Weather Station", difficulty: "Medium", minutes: 30, goal: "Read the DHT11 sensor and show temperature and humidity on the LCD." },
+  "smart-plant-monitor": { title: "Smart Plant Monitor", difficulty: "Advanced", minutes: 40, goal: "Show the soil moisture on the LCD and turn on a warning LED when the soil is dry." },
+  "gas-detector": { title: "Gas Detector", difficulty: "Medium", minutes: 40, goal: "Drive around the factory. Stop near a gas leak and turn on a light and a buzzer.", boards: "Arduino Uno, Arduino Nano or ESP32", car: true },
+  "light-seeker": { title: "Light Seeker", difficulty: "Medium", minutes: 40, goal: "Look a little to the left and to the right, drive towards the brighter side, and stop at the lamp.", car: true },
+  "clap-and-go": { title: "Clap and Go", difficulty: "Medium", minutes: 35, goal: "One clap starts the car and the next clap stops it. The car turns away from the walls while it drives.", boards: "Arduino Uno, Arduino Nano or ESP32", car: true },
+  "obstacle-avoider": { title: "Obstacle Avoider", difficulty: "Easy", minutes: 30, goal: "Drive forward. Go back and turn whenever an obstacle is closer than 22 cm.", boards: "Arduino Uno, Arduino Nano or ESP32", car: true },
+  "maze-solver": { title: "Maze Solver", difficulty: "Advanced", minutes: 60, goal: "Follow the right wall all the way to the green finish zone.", car: true },
+  "fire-finder": { title: "Fire Finder", difficulty: "Advanced", minutes: 45, goal: "Explore the house. Turn towards a pretend flame, stop in front of it, and turn on a light and a buzzer.", car: true },
+  "guard-robot": { title: "Guard Robot", difficulty: "Medium", minutes: 45, goal: "Drive a little, stop and watch. When something moves, turn on a light and a buzzer.", boards: "Arduino Uno, Arduino Nano or ESP32", car: true },
+  "balance-guard": { title: "Balance Guard", difficulty: "Medium", minutes: 45, goal: "Drive over gentle ramps. When the car tilts more than 20°, stop, turn on a light and back away.", boards: "Arduino Uno, Arduino Nano or ESP32", car: true },
+  "camera-explorer": { title: "Camera Explorer", difficulty: "Medium", minutes: 50, goal: "Explore the city and find all the traffic signs in the live camera view.", boards: "ESP32, Arduino Uno or Arduino Nano for the car, and an ESP32-CAM for the camera", car: true },
+  "lidar-mapper": { title: "LiDAR Mapper", difficulty: "Advanced", minutes: 60, goal: "Drive through the rooms, turn towards the side with more space and watch the 2D map grow.", car: true },
+};

@@ -1,0 +1,15 @@
+export default {
+  id: "traffic-light",
+  version: 1,
+  title: "Traffic Light",
+  heading: "Traffic light",
+  image: "assets/images/traffic-light.jpg",
+  description: "Make three lights take turns, like a real crossing.",
+  difficulty: "Easy",
+  minutes: 5,
+  robot: "traffic-light",
+  world: "road",
+  examplePrompt: "Replace your blocks with the traffic light example?",
+  goal: "Make the red, green and yellow lights take turns.",
+  mission: "Press Run and watch the lights change. Then try different wait times.",
+};
