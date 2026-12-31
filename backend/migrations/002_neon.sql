@@ -255,20 +255,20 @@ CREATE OR REPLACE FUNCTION register_individual() RETURNS JSON
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   uid TEXT := auth.user_id();
-  email TEXT;
+  auth_email TEXT;
   existing users;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'Please sign in.'; END IF;
   SELECT * INTO existing FROM users WHERE auth_user_id = uid;
   IF existing.id IS NOT NULL THEN RETURN account_json(existing); END IF;
-  SELECT u.email INTO email FROM neon_auth."user" u WHERE u.id = uid;
-  IF email IS NULL THEN RAISE EXCEPTION 'The sign-in email was not found.'; END IF;
-  SELECT * INTO existing FROM users WHERE lower(users.email) = lower(email);
+  SELECT u.email INTO auth_email FROM neon_auth."user" u WHERE u.id::text = uid;
+  IF auth_email IS NULL THEN RAISE EXCEPTION 'The sign-in email was not found.'; END IF;
+  SELECT * INTO existing FROM users WHERE lower(users.email) = lower(auth_email);
   IF existing.id IS NOT NULL THEN
     RAISE EXCEPTION 'This email needs the one-time move code from the site owner.';
   END IF;
   INSERT INTO users (id, role, email, auth_user_id, display_name)
-  VALUES ('u' || encode(gen_random_bytes(8), 'hex'), 'individual', lower(email), uid, lower(email));
+  VALUES ('u' || encode(gen_random_bytes(8), 'hex'), 'individual', lower(auth_email), uid, lower(auth_email));
   SELECT * INTO existing FROM users WHERE auth_user_id = uid;
   RETURN account_json(existing);
 END;
@@ -279,7 +279,7 @@ RETURNS JSON
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   uid TEXT := auth.user_id();
-  email TEXT;
+  auth_email TEXT;
   sid TEXT;
   code TEXT;
   existing users;
@@ -287,9 +287,9 @@ BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'Please sign in.'; END IF;
   SELECT * INTO existing FROM users WHERE auth_user_id = uid;
   IF existing.id IS NOT NULL THEN RETURN account_json(existing); END IF;
-  SELECT u.email INTO email FROM neon_auth."user" u WHERE u.id = uid;
-  IF email IS NULL THEN RAISE EXCEPTION 'The sign-in email was not found.'; END IF;
-  IF EXISTS (SELECT 1 FROM schools WHERE lower(schools.email) = lower(email)) THEN
+  SELECT u.email INTO auth_email FROM neon_auth."user" u WHERE u.id::text = uid;
+  IF auth_email IS NULL THEN RAISE EXCEPTION 'The sign-in email was not found.'; END IF;
+  IF EXISTS (SELECT 1 FROM schools WHERE lower(schools.email) = lower(auth_email)) THEN
     RAISE EXCEPTION 'This email needs the one-time move code from the site owner.';
   END IF;
   sid := 'sc' || encode(gen_random_bytes(8), 'hex');
@@ -298,9 +298,9 @@ BEGIN
     EXIT WHEN NOT EXISTS (SELECT 1 FROM schools WHERE school_code = code);
   END LOOP;
   INSERT INTO schools (id, name, address, email, phone, country, password_hash, school_code, auth_user_id)
-  VALUES (sid, left(trim(school_name), 80), left(trim(address), 120), lower(email), left(trim(phone), 40), left(trim(country), 60), '', code, uid);
+  VALUES (sid, left(trim(school_name), 80), left(trim(address), 120), lower(auth_email), left(trim(phone), 40), left(trim(country), 60), '', code, uid);
   INSERT INTO users (id, role, email, auth_user_id, school_id, display_name)
-  VALUES ('u' || encode(gen_random_bytes(8), 'hex'), 'school_admin', lower(email), uid, sid, left(trim(school_name), 80));
+  VALUES ('u' || encode(gen_random_bytes(8), 'hex'), 'school_admin', lower(auth_email), uid, sid, left(trim(school_name), 80));
   SELECT * INTO existing FROM users WHERE auth_user_id = uid;
   RETURN account_json(existing);
 END;
@@ -310,13 +310,13 @@ CREATE OR REPLACE FUNCTION claim_migrated(claim_code TEXT) RETURNS JSON
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   uid TEXT := auth.user_id();
-  email TEXT;
+  auth_email TEXT;
   claim migration_claims;
   row users;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'Please sign in.'; END IF;
-  SELECT u.email INTO email FROM neon_auth."user" u WHERE u.id = uid;
-  SELECT * INTO claim FROM migration_claims WHERE lower(migration_claims.email) = lower(email) AND claimed = FALSE;
+  SELECT u.email INTO auth_email FROM neon_auth."user" u WHERE u.id::text = uid;
+  SELECT * INTO claim FROM migration_claims WHERE lower(migration_claims.email) = lower(auth_email) AND claimed = FALSE;
   IF claim.email IS NULL OR claim.claim_hash <> encode(digest(claim_code, 'sha256'), 'hex') THEN
     RAISE EXCEPTION 'That move code is not valid.';
   END IF;

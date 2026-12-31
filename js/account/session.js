@@ -1,5 +1,5 @@
 import { API_BASE, neonReady } from "./config.js";
-import { neonClient, neonJwt, rpc } from "./neon.js";
+import { neonClient, neonJwt, rpc, waitForSignIn } from "./neon.js";
 
 const KEY = "bb-session";
 const GUEST = "bb-guest";
@@ -86,6 +86,7 @@ export async function signInEmail(email, password, { requireAccount = true } = {
   const client = await neonClient();
   const result = await client.auth.signIn.email({ email, password });
   if (result?.error) throw new Error(result.error.message || "Those details did not match.");
+  await waitForSignIn();
   const account = await rpc("account_state");
   if (!account && requireAccount) throw new Error("This sign-in is not linked to a BuxinBlox account yet.");
   if (account) saveSession({ account });
@@ -96,12 +97,14 @@ export async function neonPasswordSignUp(email, password, name) {
   const client = await neonClient();
   const result = await client.auth.signUp.email({ email, password, name: name || email });
   if (result?.error) throw new Error(result.error.message || "The account could not be created.");
+  await waitForSignIn();
 }
 
 export async function signUpIndividual(email, password) {
   const client = await neonClient();
   const result = await client.auth.signUp.email({ email, password, name: email });
   if (result?.error) throw new Error(result.error.message || "The account could not be created.");
+  await waitForSignIn();
   const account = await rpc("register_individual");
   saveSession({ account });
   return account;
@@ -111,6 +114,7 @@ export async function signUpSchool(fields) {
   const client = await neonClient();
   const result = await client.auth.signUp.email({ email: fields.email, password: fields.password, name: fields.name });
   if (result?.error) throw new Error(result.error.message || "The school could not be registered.");
+  await waitForSignIn();
   const account = await rpc("register_school", {
     school_name: fields.name, address: fields.address, phone: fields.phone, country: fields.country,
   });

@@ -22,6 +22,19 @@ export async function rpc(name, args = {}) {
 
 export async function neonJwt() {
   const client = await neonClient();
+  if (client.auth.token) {
+    const result = await client.auth.token();
+    if (result?.data?.token) return result.data.token;
+  }
   const session = await client.auth.getSession();
   return session?.data?.session?.token || session?.data?.session?.access_token || "";
+}
+
+export async function waitForSignIn() {
+  for (let i = 0; i < 8; i++) {
+    const token = await neonJwt();
+    if (token && token.split(".").length === 3) return token;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error("Sign-in finished, but the account session was not ready. Try again.");
 }

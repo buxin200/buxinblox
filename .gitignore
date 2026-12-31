@@ -1,9 +1,14 @@
 backup/
 backend/data.sqlite
 backend/.env
+.env
+.env.*
+!.env.example
 backend/content/
 backend/__pycache__/
 **/__pycache__/
 *.pyc
 
 
+.neon
+node_modules/
