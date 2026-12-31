@@ -19,7 +19,7 @@ function loadRestCss() {
 const FREE = new Set(["traffic-light", "blinking-led", "night-light"]);
 
 function markNav(page) {
-  document.body.classList.toggle("at-home", page === "home"); // The home page has a plain top bar.
+  document.body.classList.toggle("at-home", page === "home");
   document.querySelectorAll("[data-nav]").forEach((link) => {
     link.classList.toggle("on", link.dataset.nav === page);
     if (link.dataset.nav === page) link.setAttribute("aria-current", "page");

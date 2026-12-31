@@ -47,6 +47,21 @@ class Db:
             self.conn.executescript(adapted)
         self.q("INSERT INTO schema_migrations (id) VALUES (%s) ON CONFLICT (id) DO NOTHING" if self.pg
                else "INSERT OR IGNORE INTO schema_migrations (id) VALUES (%s)", ("001_init",))
+        extra = (HERE / "migrations" / "005_payment_mode.sql").read_text(encoding="utf-8")
+        if self.pg:
+            self.conn.execute(extra)
+        else:
+            adapted = extra.replace("TIMESTAMPTZ", "TEXT").replace("BOOLEAN", "INTEGER").replace("NOW()", "CURRENT_TIMESTAMP").replace("FALSE", "0").replace("TRUE", "1")
+            adapted = adapted.replace("ADD COLUMN IF NOT EXISTS", "ADD COLUMN")
+            for statement in adapted.split(";"):
+                statement = statement.strip()
+                if not statement or statement.startswith("REVOKE"):
+                    continue
+                try:
+                    self.conn.execute(statement)
+                except sqlite3.OperationalError:
+                    pass
+            self.conn.commit()
 
 
 db = None

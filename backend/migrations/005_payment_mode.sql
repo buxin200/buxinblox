@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS payment_settings (
+  id TEXT PRIMARY KEY,
+  live BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO payment_settings (id, live)
+VALUES ('main', FALSE)
+ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS live BOOLEAN NOT NULL DEFAULT FALSE;
+
+REVOKE ALL ON TABLE payment_settings FROM PUBLIC;
+
+INSERT INTO schema_migrations (id) VALUES ('005_payment_mode') ON CONFLICT (id) DO NOTHING;

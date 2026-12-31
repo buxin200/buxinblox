@@ -58,11 +58,48 @@ body.account-home .nav { display: flex; }
 .plan-grid article.featured { background: linear-gradient(180deg, #fff4cc, #ffe08a); color: #14265c; }
 .plan-grid article.featured .account-kicker, .plan-grid article.featured span { color: #5c4a12; }
 .plan-grid article.featured .big:not(.gold) { background: #fff; color: #14265c; }
+.plan-grid article.featured .pay-btn,
+.plan-grid article.featured .pay-btn b,
+.plan-grid article.featured .pay-btn small,
+.plan-grid article.featured .pay-btn span { color: #fff; }
+.plan-grid article.featured .pay-btn.paypal { background: #0070ba; }
+.plan-grid article.featured .pay-btn.card { background: linear-gradient(160deg, #1d4ea3, #10275f); }
+.plan-grid article.featured .pay-btn.modem { background: #0f7a4a; }
 .plan-price { font-size: 40px; font-weight: 800; line-height: 1; }
 .plan-grid .big, .account-card .big, .account-stage .big {
   min-height: 46px; border-radius: 12px; padding: 0 16px; background: #0b5fc4; color: #fff; font-weight: 800;
   display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
 }
+.pay-choices { display: grid; gap: 10px; margin-top: 6px; }
+.pay-btn {
+  width: 100%; border: 0; border-radius: 16px; padding: 12px 14px; text-align: left; cursor: pointer;
+  display: grid; gap: 4px; box-shadow: 0 8px 16px #0a2f6614;
+}
+.pay-btn b { font-size: 16px; }
+.pay-btn small { font-weight: 600; opacity: 0.9; }
+.pay-btn.paypal { background: #0070ba; color: #fff; }
+.pay-btn.card {
+  background: linear-gradient(160deg, #1d4ea3, #10275f); color: #fff;
+  grid-template-columns: 118px minmax(0, 1fr); align-items: center; column-gap: 12px;
+  padding: 14px; border-radius: 18px; box-shadow: 0 10px 20px #10275f33, inset 0 0 0 1px #ffffff22;
+}
+.pay-btn.card .pay-btn-copy { display: grid; gap: 4px; }
+.pay-card-art { width: 118px; height: 74px; }
+.pay-brands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.pay-brands i, .pay-methods i {
+  font-style: normal; background: #ffffff22; border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 800;
+}
+.pay-btn.modem { background: #0f7a4a; color: #fff; }
+.pay-methods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.pay-mode-note { margin-top: 14px; color: #3d527f; font-weight: 700; }
+.pay-mode-card {
+  display: flex; justify-content: space-between; gap: 16px; align-items: center;
+  background: #f4f8fe; border-radius: 20px; padding: 16px 18px; margin: 8px 0 16px;
+  box-shadow: inset 0 0 0 1px #d5e3f6;
+}
+.pay-mode-card.live { background: #fff4cc; box-shadow: inset 0 0 0 1px #f0dfb0; }
+.pay-mode-card h2 { margin: 0 0 4px; }
+.pay-mode-card p { margin: 0; color: #3d527f; font-weight: 600; }
 .account-card .gold, .account-stage .gold, .plan-grid .gold { background: #ffc41f; color: #14265c; }
 .account-error { color: #a51d1d; font-weight: 700; }
 .server-wake { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #14265c; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 20; }
@@ -116,8 +153,11 @@ body.account-home .nav { display: flex; }
 .account-rise:nth-child(3) { animation-delay: .12s; }
 @keyframes account-rise { from { transform: translateY(14px); } to { transform: none; } }
 @media (max-width: 799px) {
-  .account-choices, .account-hero, .account-banner, .account-split, .school-stats, .school-add, .student-card, .profile-grid, .id-card-body { grid-template-columns: 1fr; }
+  .account-choices, .account-hero, .account-banner, .account-split, .school-stats, .school-add, .student-card, .profile-grid, .id-card-body, .pay-mode-card { grid-template-columns: 1fr; }
+  .pay-mode-card { display: grid; }
   .account-banner { padding: 16px; }
+  .pay-btn.card { grid-template-columns: 1fr; }
+  .pay-card-art { width: 100%; max-width: 180px; height: auto; }
   .student-actions { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .account-rise, .account-choices button, .plan-grid article { animation: none; transition: none; } }

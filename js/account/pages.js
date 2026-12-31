@@ -220,12 +220,15 @@ async function paymentHistory(account) {
   return data || [];
 }
 
-async function startPayment(plan, provider, err) {
+const cardMark = (planId) => `<svg class="pay-card-art" viewBox="0 0 168 104" aria-hidden="true"><defs><linearGradient id="payCardShine-${planId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d67c7"/><stop offset="1" stop-color="#10275f"/></linearGradient></defs><rect width="168" height="104" rx="12" fill="url(#payCardShine-${planId})"/><rect x="14" y="28" width="28" height="22" rx="4" fill="#f0c14b"/><rect x="18" y="33" width="20" height="4" rx="1" fill="#d4a017"/><rect x="18" y="40" width="14" height="4" rx="1" fill="#d4a017"/><text x="14" y="74" fill="#fff" font-size="13" font-family="Segoe UI, sans-serif" font-weight="700">•••• 4242</text><text x="14" y="92" fill="#d9e6fb" font-size="10" font-family="Segoe UI, sans-serif">CARD</text><text x="112" y="92" fill="#fff" font-size="12" font-family="Segoe UI, sans-serif" font-weight="800">VISA</text></svg>`;
+const MODEM_METHODS = ["Wave", "AfriMoney", "APS", "QMoney", "Yonna", "MyNafa"];
+
+async function startPayment(plan, provider, err, checkout = "paypal") {
   err.hidden = false;
   err.textContent = "Preparing payment";
   for (let i = 0; i < 8; i++) {
     try {
-      const started = await api("/api/pay/start", { method: "POST", body: { plan, provider } });
+      const started = await api("/api/pay/start", { method: "POST", body: { plan, provider, checkout } });
       location.href = started.url;
       return;
     } catch (e) {
@@ -233,6 +236,28 @@ async function startPayment(plan, provider, err) {
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
+}
+
+function payChoices(planId) {
+  return `<div class="pay-choices">
+    <button class="pay-btn card" type="button" data-plan="${planId}" data-pay="paypal" data-checkout="card">
+      ${cardMark(planId)}
+      <span class="pay-btn-copy">
+        <span class="pay-btn-top"><b>Pay with card</b></span>
+        <small>Visa, Mastercard, and other bank cards</small>
+        <span class="pay-brands"><i>Visa</i><i>Mastercard</i><i>Card</i></span>
+      </span>
+    </button>
+    <button class="pay-btn modem" type="button" data-plan="${planId}" data-pay="modem" data-checkout="paypal">
+      <span class="pay-btn-top"><b>Wave, AfriMoney, APS and more</b></span>
+      <small>Pay with the mobile wallet you already use</small>
+      <span class="pay-methods">${MODEM_METHODS.map((name) => `<i>${name}</i>`).join("")}</span>
+    </button>
+    <button class="pay-btn paypal" type="button" data-plan="${planId}" data-pay="paypal" data-checkout="paypal">
+      <span class="pay-btn-top"><b>Pay with PayPal</b></span>
+      <small>Use your PayPal email and password</small>
+    </button>
+  </div>`;
 }
 
 function checkoutForm(plan) {
@@ -308,7 +333,7 @@ export async function showPay(pages) {
   const guest = !account;
   const list = guest ? PLANS : school ? PLANS.filter((p) => p.id !== "individual") : PLANS.filter((p) => p.id === "individual");
   const history = account ? await paymentHistory(account) : [];
-  pages.innerHTML = `<section class="account-stage wide account-rise"><div class="account-banner">
+  pages.innerHTML = `<section class="account-stage wide account-rise"><div class="account-banner compact">
     <div>
       <p class="account-kicker">${school ? "School plan" : "Plans"}</p>
       <h1>${school ? "Choose a school plan" : "Choose your plan"}</h1>
@@ -324,9 +349,9 @@ export async function showPay(pages) {
       <span>per month</span>
       <span>${esc(p.blurb)}</span>
       <span class="gmd">GMD price loads from the payment server</span>
-      <button class="big" type="button" data-plan="${p.id}" data-pay="paypal">Pay with PayPal</button>
-      <button class="big gold" type="button" data-plan="${p.id}" data-pay="modem">Pay with Modem Pay</button>
+      ${payChoices(p.id)}
     </article>`).join("")}</div>
+    <p class="pay-mode-note" id="pay-mode-note" hidden></p>
     <div id="pay-checkout" class="account-form-panel" hidden></div>
     ${account ? `<h2>Payment history</h2>
     <ul class="pay-history">${history.map((p) => `<li>${esc(p.created_at)} · ${esc(p.plan)} · ${esc(p.provider)} · ${esc(p.currency)} ${esc(p.amount)} · ${esc(p.status)}</li>`).join("") || "<li>No payments yet.</li>"}</ul>` : `<p class="account-links"><a href="index.html?page=signin">Already have an account? Sign in</a></p>`}
@@ -338,6 +363,11 @@ export async function showPay(pages) {
       const line = article.querySelector(".gmd");
       if (line) line.textContent = plan?.gmd ? "GMD " + plan.gmd : "GMD price not set";
     });
+    const note = pages.querySelector("#pay-mode-note");
+    if (note) {
+      note.hidden = false;
+      note.textContent = data.live ? "Live payments are on. Real money will be charged." : "Test payments are on. No real money is charged.";
+    }
   }).catch(() => {});
   if (account) api("/api/pay/reconcile", { method: "POST", body: {} }).catch(() => {});
   let pending = null;
@@ -350,14 +380,14 @@ export async function showPay(pages) {
       err.hidden = true;
       try {
         await openAccountForPay(form, pending.plan);
-        await startPayment(pending.plan, pending.provider, err);
+        await startPayment(pending.plan, pending.provider, err, pending.checkout);
       } catch (ex) { err.hidden = false; err.textContent = ex.message; }
     };
   };
   pages.querySelectorAll("[data-pay]").forEach((b) => b.onclick = async () => {
     const err = pages.querySelector(".account-error");
     if (!session()?.account) {
-      pending = { plan: b.dataset.plan, provider: b.dataset.pay };
+      pending = { plan: b.dataset.plan, provider: b.dataset.pay, checkout: b.dataset.checkout || "paypal" };
       const box = pages.querySelector("#pay-checkout");
       box.hidden = false;
       box.innerHTML = checkoutForm(pending.plan);
@@ -365,7 +395,7 @@ export async function showPay(pages) {
       box.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    await startPayment(b.dataset.plan, b.dataset.pay, err);
+    await startPayment(b.dataset.plan, b.dataset.pay, err, b.dataset.checkout || "paypal");
   });
 }
 
@@ -565,6 +595,14 @@ export async function showAdmin(pages) {
       <article><small>Individuals</small><b>${esc(data.totals?.individuals || 0)}</b></article>
       <article><small>Paid</small><b>${esc(data.totals?.paid || 0)}</b></article>
     </div>
+    <section class="pay-mode-card" id="pay-mode-card">
+      <div>
+        <p class="account-kicker">Payments</p>
+        <h2>Live mode</h2>
+        <p id="pay-mode-status">Checking payment mode…</p>
+      </div>
+      <button type="button" class="big" id="pay-mode-toggle">Switch</button>
+    </section>
     <p id="online-now">Online now: schools ${online.school || 0}, students ${online.student || 0}, individuals ${online.individual || 0}, guests ${online.guest || 0}</p>
     <p>Revenue: ${(data.revenue || []).map((r) => esc(r.currency) + " " + esc(r.total)).join(" · ") || "none yet"}</p>
     <h2>New sign-ups</h2><p>${(data.signups || []).map((s) => esc(s.day) + ": " + esc(s.n)).join(" · ") || "None in the last 30 days."}</p>
@@ -588,6 +626,29 @@ export async function showAdmin(pages) {
       + block("payments", data.payments || [], (p) => `<p>${esc(p.created_at)} · ${esc(p.plan)} · ${esc(p.provider)} · ${esc(p.amount)} ${esc(p.currency)} · ${esc(p.status)}</p>`);
     pages.querySelectorAll("[data-school]").forEach((b) => b.onclick = async () => { await rpc("admin_set_disabled", { target: "school", target_id: b.dataset.school, disabled: b.dataset.on === "1" }); showAdmin(pages); });
     pages.querySelectorAll("[data-user]").forEach((b) => b.onclick = async () => { await rpc("admin_set_disabled", { target: "user", target_id: b.dataset.user, disabled: b.dataset.on === "1" }); showAdmin(pages); });
+  };
+  const modeStatus = pages.querySelector("#pay-mode-status");
+  const modeToggle = pages.querySelector("#pay-mode-toggle");
+  const paintMode = (mode) => {
+    const live = Boolean(mode?.live);
+    modeStatus.textContent = live
+      ? "Live mode is on. PayPal and Modem Pay charge real money."
+      : "Test mode is on. PayPal and Modem Pay use test checkout.";
+    modeToggle.textContent = live ? "Switch to test mode" : "Switch to live mode";
+    modeToggle.classList.toggle("gold", !live);
+    pages.querySelector("#pay-mode-card").classList.toggle("live", live);
+    modeToggle.dataset.live = live ? "1" : "0";
+  };
+  try { paintMode(await api("/api/admin/payment-mode")); }
+  catch (err) { modeStatus.textContent = err.message || "Payment mode could not be loaded."; }
+  modeToggle.onclick = async () => {
+    const goingLive = modeToggle.dataset.live !== "1";
+    if (goingLive && !(await ask("Turn on live payments? Real money will be charged.", "Turn on live mode"))) return;
+    if (!goingLive && !(await ask("Switch back to test mode? New payments will use test checkout.", "Use test mode"))) return;
+    modeToggle.disabled = true;
+    try { paintMode(await api("/api/admin/payment-mode", { method: "POST", body: { live: goingLive } })); }
+    catch (err) { modeStatus.textContent = err.message || "Payment mode could not be changed."; }
+    modeToggle.disabled = false;
   };
   draw();
   pages.querySelector("#admin-q").oninput = draw;

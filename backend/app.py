@@ -13,8 +13,8 @@ from access import account_state, can_open_paid, now, still_paid
 from config import FREE_PROJECTS, FRONTEND_URL, GMD, ORIGINS, PLANS, TOKEN_SECRET, env, paid_path
 from db import get_db
 from payments import (
-    capture_paypal, check_modem_signature, create_modem, create_paypal, grant, new_payment,
-    remember_event, verify_modem, verify_paypal_webhook,
+    capture_paypal, check_modem_signature, create_modem, create_paypal, grant, live_mode,
+    live_ready, new_payment, remember_event, set_live_mode, verify_modem, verify_paypal_webhook,
 )
 from neon_jwt import read_neon_token
 from security import (
@@ -110,8 +110,12 @@ def create_app():
     def plans():
         out = []
         for key, plan in PLANS.items():
-            out.append({"id": key, "label": plan["label"], "usd": plan["usd"], "gmd": GMD.get(key) or None, "seats": plan["seats"]})
-        return jsonify({"plans": out, "live": env("ENABLE_LIVE_PAYMENTS").lower() in ("1", "true", "yes")})
+            gmd = GMD.get(key) or None
+            if gmd:
+                import math
+                gmd = str(math.ceil(float(gmd)))
+            out.append({"id": key, "label": plan["label"], "usd": plan["usd"], "gmd": gmd, "seats": plan["seats"]})
+        return jsonify({"plans": out, "live": live_mode()})
 
     @app.post("/api/auth/register-individual")
     def register_individual():
@@ -403,8 +407,11 @@ def create_app():
         data = request.get_json(silent=True) or {}
         provider = data.get("provider")
         plan = data.get("plan")
+        checkout = data.get("checkout") or "paypal"
         if provider not in ("modem", "paypal"):
-            return fail("Choose Modem Pay or PayPal.")
+            return fail("Choose Modem Pay, PayPal, or card.")
+        if checkout not in ("paypal", "card"):
+            checkout = "paypal"
         if g.claims["role"] == "individual":
             plan = "individual"
         elif plan not in ("school20", "school100", "school_ultimate"):
@@ -418,7 +425,7 @@ def create_app():
             if provider == "modem":
                 link = create_modem(payment, f"{front}/index.html?page=paid&payment={payment['id']}", f"{front}/index.html?page=pay")
             else:
-                link = create_paypal(payment, f"{front}/index.html?page=paid&payment={payment['id']}", f"{front}/index.html?page=pay")
+                link = create_paypal(payment, f"{front}/index.html?page=paid&payment={payment['id']}", f"{front}/index.html?page=pay", checkout)
         except Exception as e:
             return fail(str(e), 502)
         return jsonify({"paymentId": payment["id"], "url": link, "amount": payment["amount"], "currency": payment["currency"]})
@@ -471,7 +478,7 @@ def create_app():
             payment = get_db().one("SELECT * FROM payments WHERE id = %s", (payment_id,)) if payment_id else None
             if payment and payment["status"] != "paid":
                 amount_ok = float(payload.get("amount") or 0) == float(payment["amount"])
-                if amount_ok and (payload.get("currency") or "GMD") == "GMD" and (LIVE_OK(payload)):
+                if amount_ok and (payload.get("currency") or "GMD") == "GMD" and LIVE_OK(payload, payment):
                     grant(payment)
         return ("", 200)
 
@@ -498,6 +505,21 @@ def create_app():
                     grant(payment)
         return ("", 200)
 
+    @app.get("/api/admin/payment-mode")
+    @need("platform_admin")
+    def admin_payment_mode():
+        return jsonify({"live": live_mode(), "liveReady": live_ready()})
+
+    @app.post("/api/admin/payment-mode")
+    @need("platform_admin")
+    def admin_set_payment_mode():
+        data = request.get_json(silent=True) or {}
+        try:
+            live = set_live_mode(bool(data.get("live")))
+        except RuntimeError as err:
+            return fail(str(err), 400)
+        return jsonify({"live": live, "liveReady": live_ready()})
+
     @app.get("/api/admin/overview")
     @need("platform_admin")
     def admin_overview():
@@ -523,9 +545,9 @@ def create_app():
     return app
 
 
-def LIVE_OK(payload):
-    from config import LIVE
-    if LIVE:
+def LIVE_OK(payload, payment=None):
+    from payments import payment_live
+    if payment_live(payment):
         return payload.get("test_mode") is False
     return payload.get("test_mode") in (True, None)
 

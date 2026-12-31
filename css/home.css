@@ -1,6 +1,6 @@
 /* Home page: a circuit-board top, three small cards, and a box of apps that open other websites. */
 body.at-home { gap: 0; }
-body.at-home .nav { display: none; }
+body.at-home .nav { display: flex; }
 body.at-home .pages { padding: 0 0 32px; }
 
 .start-top { position: relative; height: 213px; margin-top: -1px; padding-top: 26px; overflow: hidden; background: #0b5fc4; }
