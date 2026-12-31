@@ -1,8 +1,8 @@
 // Card text for Pick a Project. Paid lesson programs are served by the backend.
 export const LESSON_CARDS = {
+  "pedestrian-crossing": { title: "Pedestrian Crossing", difficulty: "Easy", minutes: 15, goal: "Stop cars with red, yellow and green lights and beep while people cross." },
   "blinking-led": { title: "Blinking LED", difficulty: "Easy", minutes: 10, goal: "Blink an LED safely through a 220 Ω resistor." },
   "night-light": { title: "Automatic Night Light", difficulty: "Easy", minutes: 15, goal: "Use a light sensor to switch on an LED at night and off during the day." },
-  "pedestrian-crossing": { title: "Pedestrian Crossing", difficulty: "Easy", minutes: 15, goal: "Stop cars with red, yellow and green lights and beep while people cross." },
   "motion-alarm": { title: "Motion Alarm", difficulty: "Easy", minutes: 20, goal: "Sound a buzzer and light an LED when motion is detected and the alarm switch is on." },
   "automatic-door": { title: "Automatic Door", difficulty: "Medium", minutes: 30, goal: "Open the door when a person is closer than 30 cm and close it when they leave." },
   "parking-assistant": { title: "Parking Assistant", difficulty: "Medium", minutes: 30, goal: "Show the distance to the wall and beep faster as the car gets closer." },

@@ -64,7 +64,7 @@ export function showStart(pages) {
     <div class="account-choices">
       <button type="button" class="account-rise" data-choice="school"><img src="assets/images/models/environments/track-oval.png" alt="Line follower"><b>School</b><span>Register the school, add students, and print their ID cards.</span></button>
       <button type="button" class="account-rise" data-choice="individual"><img src="assets/images/models/drone-worlds/green-park.jpg" alt="Drone in the park"><b>Individual</b><span>Create your account with your name and country, then choose a plan.</span></button>
-      <button type="button" class="account-rise" data-choice="guest"><img src="assets/images/traffic-light.jpg" alt="Traffic light"><b>Guest</b><span>Try Breadboard Lab, Traffic Light and two free lessons.</span></button>
+      <button type="button" class="account-rise" data-choice="guest"><img src="assets/images/lessons/pedestrian-crossing.jpg" alt="Pedestrian Crossing"><b>Guest</b><span>Try Breadboard Lab, Pedestrian Crossing and two free lessons.</span></button>
     </div>
     <p class="account-links"><a href="index.html?page=signin">Sign in</a> · <a href="index.html?page=reset">Forgot password</a></p>
   </section>`;

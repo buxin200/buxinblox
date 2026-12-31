@@ -16,7 +16,7 @@ The upload helper stays on port 8000. Payments still use the Render backend. Acc
 
 ## Accounts, plans and payments
 
-The first screen asks School, Individual or Guest. Guests can use Breadboard Lab, Traffic Light, Blinking LED and Night Light. Other projects, Create a Robot and Build a Drone need a paid account. Paid project files are stored in Neon and open only with an active plan.
+The first screen asks School, Individual or Guest. Guests can use Breadboard Lab, Pedestrian Crossing, Blinking LED and Night Light. Traffic Light and the other projects, Create a Robot and Build a Drone need a paid account. Paid project files are stored in Neon and open only with an active plan.
 
 See `backend/DEPLOY.md` for Neon, Render, GitHub Pages and the values that still need to be pasted in.
 
@@ -50,7 +50,7 @@ Open http://localhost:8000 for Home. Choose **Breadboard Lab**, **Pick a Project
 
 The **Apps** box on Home opens other websites in a new tab. Its names, icons and links are in `js/ui/home-apps.js`. An app with an empty `url` shows a coming soon message.
 
-**Pick a Project** offers Traffic Light, Line Follower and Robot Arm, ten **Robot car projects** and the electronics lessons, each with its environment, robot, example blocks and Arduino code. Changes save automatically in this browser. **Settings → Reset to original** restores the example program. **Edit robot** makes an editable copy and keeps the original project.
+**Pick a Project** offers Pedestrian Crossing, Traffic Light, Line Follower and Robot Arm, ten **Robot car projects** and the electronics lessons, each with its environment, robot, example blocks and Arduino code. Changes save automatically in this browser. **Settings → Reset to original** restores the example program. **Edit robot** makes an editable copy and keeps the original project.
 
 **Breadboard Lab** is for free wiring. Add parts, drag from hole to hole to make wires, and see the circuit as a breadboard, symbols, a PCB map or 3D. It uses the same programming page as every other project (`js/workspace.js`), so a change to the blocks, the Code tab or the upload panel applies in the lab too. The wires decide which pins the blocks use, and the program drives the simulated circuit through those pins. The lab keeps your circuit and program in this browser, and **Save** and **Load** keep one more copy. To add a lab part, add its component to `js/lab/part-map.js`, its drawing and electrical model to `js/lab/parts.js`, and its blocks to `PROGRAMMED` in `js/lab/circuit.js`.
 

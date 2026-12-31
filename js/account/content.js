@@ -5,8 +5,10 @@ import { session } from "./session.js";
 const FREE = new Set([
   "projects/lessons/blinking-led.js",
   "projects/lessons/night-light.js",
+  "projects/lessons/pedestrian-crossing.js",
   "projects/lessons/scenes/blinking-led.js",
   "projects/lessons/scenes/night-light.js",
+  "projects/lessons/scenes/pedestrian-crossing.js",
   "projects/lessons/helpers.js",
   "projects/lessons/loader.js",
   "projects/lessons/scene.js",

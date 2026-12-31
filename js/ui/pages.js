@@ -30,7 +30,7 @@ export function showHome(pages) {
       <h1>Build a robot with blocks</h1>
       <p>Pick a project, try it on screen, then upload it to your board.</p>
       <div class="actions">
-        <a class="big gold" href="index.html?project=traffic-light">Start Traffic Light</a>
+        <a class="big gold" href="index.html?project=pedestrian-crossing">Start Pedestrian Crossing</a>
         <a class="big" href="index.html?page=projects">See all projects</a>
         <a class="big" href="index.html?page=parts">Look at parts</a>
         <a class="big" href="index.html?page=build">Build my own robot</a>

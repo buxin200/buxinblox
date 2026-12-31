@@ -16,7 +16,7 @@ function loadRestCss() {
   });
 }
 
-const FREE = new Set(["traffic-light", "blinking-led", "night-light"]);
+const FREE = new Set(["pedestrian-crossing", "blinking-led", "night-light"]);
 
 function markNav(page) {
   document.body.classList.toggle("at-home", page === "home");

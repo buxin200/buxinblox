@@ -2,12 +2,12 @@
 // { id, packaged: true } loads a finished project.
 // An object with a title is a "coming soon" placeholder.
 export const registry = [
+  { id: "pedestrian-crossing", lesson: true },
   { id: "traffic-light", packaged: true },
   { id: "line-follower", packaged: true },
   { id: "robot-arm", packaged: true },
   { title: "Smart Car", image: "assets/images/robot-car-smart.jpg", description: "Steer a car with blocks.", difficulty: "Medium", minutes: 15, goal: "Drive forward, turn and stop." },
   { id: "blinking-led", lesson: true },
-  { id: "pedestrian-crossing", lesson: true },
   { id: "night-light", lesson: true },
   { id: "motion-alarm", lesson: true },
   { id: "automatic-door", lesson: true },

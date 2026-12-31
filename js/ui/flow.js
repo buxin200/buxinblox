@@ -7,7 +7,7 @@ import { say } from "./toast.js";
 import { loadCards } from "../core/project-loader.js";
 import { paid, session } from "../account/session.js";
 
-const FREE = new Set(["traffic-light", "blinking-led", "night-light"]);
+const FREE = new Set(["pedestrian-crossing", "blinking-led", "night-light"]);
 const locked = () => !(paid() || session()?.account?.role === "platform_admin");
 const lockCard = (html, pro) => pro && locked()
   ? `<div class="pro-lock">${html.replace("<a ", "<a aria-disabled=\"true\" ").replace(/href="[^"]*"/, 'href="index.html?page=pay"')}<span class="pro-badge">Pro</span></div>`
@@ -37,7 +37,7 @@ export function showFlowHome(pages) {
     <div class="start-in">
       <div class="start-cards">
         ${card("lab", HOME_BOARD, "Breadboard Lab", "Build and test a circuit")}
-        ${card("projects", picture("traffic-light"), "Pick a Project", "Follow a ready-made lesson")}
+        ${card("projects", `<img src="assets/images/lessons/pedestrian-crossing.jpg" alt="">`, "Pick a Project", "Follow a ready-made lesson")}
         ${lockCard(card("create", picture("line-follower"), "Create a Robot", "Choose parts and program it"), true)}
         ${lockCard(card("drone", picture("drone"), "Build a Drone", "Assemble it and fly it in 3D"), true)}
       </div>
@@ -68,7 +68,8 @@ export async function showFlowProjects(pages) {
   pages.innerHTML = `<section class="flow flow-home flow-lessons">
     <h1>Pick a Project</h1>
     <div class="flow-cards flow-three">
-      <a class="flow-card" href="index.html?project=traffic-light"><span class="flow-art" data-picture="traffic-light">${ART.light}</span><span>Traffic Light</span></a>
+      <a class="flow-card" href="index.html?project=pedestrian-crossing"><span class="flow-art"><img src="assets/images/lessons/pedestrian-crossing.jpg" alt=""></span><span>Pedestrian Crossing</span></a>
+      ${lockCard(`<a class="flow-card" href="index.html?project=traffic-light"><span class="flow-art" data-picture="traffic-light">${ART.light}</span><span>Traffic Light</span></a>`, true)}
       ${lockCard(`<a class="flow-card" href="index.html?project=line-follower"><span class="flow-art" data-picture="line-follower">${ART.car}</span><span>Line Follower</span></a>`, true)}
       ${lockCard(`<a class="flow-card" href="index.html?project=robot-arm"><span class="flow-art" data-picture="robot-arm">${ART.arm}</span><span>Robot Arm</span><small class="arm-card-description">Move five servos and open and close a gripper.</small><small class="arm-card-difficulty">Medium · 20 minutes</small></a>`, true)}
     </div>
