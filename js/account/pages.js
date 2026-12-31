@@ -292,19 +292,16 @@ function payChoices(planId) {
     <button class="pay-btn card" type="button" data-plan="${planId}" data-pay="paypal" data-checkout="card">
       ${cardMark(planId)}
       <span class="pay-btn-copy">
-        <span class="pay-btn-top"><b>Pay with card</b></span>
-        <small>Visa, Mastercard, and other bank cards</small>
-        <span class="pay-brands"><i>Visa</i><i>Mastercard</i><i>Card</i></span>
+        <b>Pay with card</b>
+        <span class="pay-brands"><i>Visa</i><i>Mastercard</i></span>
       </span>
     </button>
     <button class="pay-btn modem" type="button" data-plan="${planId}" data-pay="modem" data-checkout="paypal">
-      <span class="pay-btn-top"><b>Wave, AfriMoney, APS and more</b></span>
-      <small>Pay with the mobile wallet you already use</small>
-      <span class="pay-methods">${MODEM_METHODS.map((name) => `<i>${name}</i>`).join("")}</span>
+      <b>Wave, AfriMoney, APS</b>
+      <small>${MODEM_METHODS.join(" · ")}</small>
     </button>
     <button class="pay-btn paypal" type="button" data-plan="${planId}" data-pay="paypal" data-checkout="paypal">
-      <span class="pay-btn-top"><b>Pay with PayPal</b></span>
-      <small>Use your PayPal email and password</small>
+      <b>Pay with PayPal</b>
     </button>
   </div>`;
 }
