@@ -11,6 +11,24 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 function go(query) { location.href = "index.html" + query; }
 
+export function showPageShimmer(pages, kind = "page") {
+  const cards = kind === "pay" ? 3 : kind === "admin" || kind === "school" ? 4 : 1;
+  pages.innerHTML = `<section class="account-stage wide shimmer-page" aria-busy="true" aria-label="Loading">
+    <div class="shimmer-banner">
+      <span class="shimmer-block shimmer-kicker"></span>
+      <span class="shimmer-block shimmer-title"></span>
+      <span class="shimmer-block shimmer-lead"></span>
+    </div>
+    <div class="shimmer-grid">${Array.from({ length: cards }, () => `<article class="shimmer-card">
+      <span class="shimmer-block shimmer-kicker"></span>
+      <span class="shimmer-block shimmer-title"></span>
+      <span class="shimmer-block shimmer-lead"></span>
+      <span class="shimmer-block shimmer-btn"></span>
+      <span class="shimmer-block shimmer-btn"></span>
+    </article>`).join("")}</div>
+  </section>`;
+}
+
 function needNeon(pages) {
   if (neonReady()) return false;
   pages.innerHTML = `<section class="account-card"><h1>Accounts are not connected yet</h1><p>The site owner still needs to paste the public Neon Auth URL and Data API URL into the website settings. Guest projects still work.</p><a class="big" href="index.html">Continue as guest</a></section>`;
@@ -223,16 +241,47 @@ async function paymentHistory(account) {
 const cardMark = (planId) => `<svg class="pay-card-art" viewBox="0 0 168 104" aria-hidden="true"><defs><linearGradient id="payCardShine-${planId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d67c7"/><stop offset="1" stop-color="#10275f"/></linearGradient></defs><rect width="168" height="104" rx="12" fill="url(#payCardShine-${planId})"/><rect x="14" y="28" width="28" height="22" rx="4" fill="#f0c14b"/><rect x="18" y="33" width="20" height="4" rx="1" fill="#d4a017"/><rect x="18" y="40" width="14" height="4" rx="1" fill="#d4a017"/><text x="14" y="74" fill="#fff" font-size="13" font-family="Segoe UI, sans-serif" font-weight="700">•••• 4242</text><text x="14" y="92" fill="#d9e6fb" font-size="10" font-family="Segoe UI, sans-serif">CARD</text><text x="112" y="92" fill="#fff" font-size="12" font-family="Segoe UI, sans-serif" font-weight="800">VISA</text></svg>`;
 const MODEM_METHODS = ["Wave", "AfriMoney", "APS", "QMoney", "Yonna", "MyNafa"];
 
-async function startPayment(plan, provider, err, checkout = "paypal") {
-  err.hidden = false;
-  err.textContent = "Preparing payment";
+function setPayLoading(pages, button, on) {
+  pages.querySelectorAll("[data-pay]").forEach((item) => {
+    item.disabled = on;
+    const mine = on && item === button;
+    item.classList.toggle("loading", mine);
+    item.querySelector(".pay-load")?.remove();
+    if (mine) {
+      const load = document.createElement("span");
+      load.className = "pay-load";
+      load.innerHTML = `<span class="pay-spinner" aria-hidden="true"></span>`;
+      item.append(load);
+    }
+  });
+  if (button && !button.hasAttribute("data-pay")) {
+    button.disabled = on;
+    button.classList.toggle("loading", on);
+    if (on) {
+      if (!button.dataset.label) button.dataset.label = button.textContent;
+      button.innerHTML = `<span class="pay-spinner" aria-hidden="true"></span><span>Opening payment</span>`;
+    } else if (button.dataset.label) button.textContent = button.dataset.label;
+  }
+  const wait = pages.querySelector("#pay-wait");
+  if (wait) wait.hidden = !on;
+}
+
+async function startPayment(plan, provider, err, checkout = "paypal", pages = err?.closest(".account-stage") || document, button = null) {
+  err.hidden = true;
+  err.textContent = "";
+  setPayLoading(pages, button, true);
   for (let i = 0; i < 8; i++) {
     try {
       const started = await api("/api/pay/start", { method: "POST", body: { plan, provider, checkout } });
       location.href = started.url;
       return;
     } catch (e) {
-      err.textContent = i < 7 ? "Preparing payment" : e.message;
+      if (i === 7) {
+        setPayLoading(pages, button, false);
+        err.hidden = false;
+        err.textContent = e.message;
+        return;
+      }
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
@@ -318,6 +367,7 @@ async function openAccountForPay(form, plan) {
 }
 
 export async function showPay(pages) {
+  showPageShimmer(pages, "pay");
   const account = session()?.account || await refreshAccount();
   if (account?.role === "platform_admin") { go(""); return; }
   if (account?.role === "student") {
@@ -348,9 +398,10 @@ export async function showPay(pages) {
       <span class="plan-price">$${esc(p.usd)}</span>
       <span>per month</span>
       <span>${esc(p.blurb)}</span>
-      <span class="gmd">GMD price loads from the payment server</span>
+      <span class="gmd"><span class="shimmer-block shimmer-gmd"></span></span>
       ${payChoices(p.id)}
     </article>`).join("")}</div>
+    <p class="pay-wait" id="pay-wait" hidden><span class="pay-spinner" aria-hidden="true"></span><span>Opening payment</span></p>
     <p class="pay-mode-note" id="pay-mode-note" hidden></p>
     <div id="pay-checkout" class="account-form-panel" hidden></div>
     ${account ? `<h2>Payment history</h2>
@@ -368,7 +419,9 @@ export async function showPay(pages) {
       note.hidden = false;
       note.textContent = data.live ? "Live payments are on. Real money will be charged." : "Test payments are on. No real money is charged.";
     }
-  }).catch(() => {});
+  }).catch(() => {
+    pages.querySelectorAll(".plan-grid article .gmd").forEach((line) => { line.textContent = "GMD price not set"; });
+  });
   if (account) api("/api/pay/reconcile", { method: "POST", body: {} }).catch(() => {});
   let pending = null;
   const bindCheckout = () => {
@@ -380,7 +433,7 @@ export async function showPay(pages) {
       err.hidden = true;
       try {
         await openAccountForPay(form, pending.plan);
-        await startPayment(pending.plan, pending.provider, err, pending.checkout);
+        await startPayment(pending.plan, pending.provider, err, pending.checkout, pages, form.querySelector("button"));
       } catch (ex) { err.hidden = false; err.textContent = ex.message; }
     };
   };
@@ -395,12 +448,13 @@ export async function showPay(pages) {
       box.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    await startPayment(b.dataset.plan, b.dataset.pay, err, b.dataset.checkout || "paypal");
+    await startPayment(b.dataset.plan, b.dataset.pay, err, b.dataset.checkout || "paypal", pages, b);
   });
 }
 
 export async function showPaid(pages, paymentId) {
-  pages.innerHTML = `<section class="account-card"><h1>Checking your payment</h1><p>Please wait. The payment is confirmed by the server, not by this page.</p></section>`;
+  showPageShimmer(pages);
+  pages.innerHTML = `<section class="account-card"><h1>Checking your payment</h1><p class="pay-wait"><span class="pay-spinner" aria-hidden="true"></span><span>Please wait. The payment is confirmed by the server, not by this page.</span></p></section>`;
   for (let i = 0; i < 8; i++) {
     try {
       const data = await api("/api/pay/status?payment=" + encodeURIComponent(paymentId));
@@ -438,6 +492,7 @@ function showCardPanel(pages, card) {
 }
 
 export async function showIdCard(pages) {
+  showPageShimmer(pages);
   const account = await refreshAccount();
   if (!account || account.role !== "student") { go("?page=signin"); return; }
   const card = { name: account.name, studentCode: account.studentCode, schoolName: account.schoolName, schoolCode: account.schoolCode };
@@ -451,6 +506,7 @@ export async function showIdCard(pages) {
 }
 
 export async function showSchool(pages) {
+  showPageShimmer(pages, "school");
   const account = await refreshAccount();
   if (!account || account.role !== "school_admin") { go("?page=signin"); return; }
   let students = [];
@@ -554,6 +610,7 @@ function csvDownload(name, rows) {
 }
 
 export async function showProfile(pages) {
+  showPageShimmer(pages);
   const account = await refreshAccount();
   if (!account) { go("?page=signin"); return; }
   const role = account.role === "school_admin" ? "School" : account.role === "platform_admin" ? "Admin" : account.role === "student" ? "Student" : "Individual";
@@ -581,6 +638,7 @@ export async function showProfile(pages) {
 }
 
 export async function showAdmin(pages) {
+  showPageShimmer(pages, "admin");
   const account = await refreshAccount();
   if (!account || account.role !== "platform_admin") { go("?page=signin"); return; }
   const data = await rpc("admin_overview");

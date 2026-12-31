@@ -51,6 +51,10 @@ export function showFlowHome(pages) {
 }
 
 export async function showFlowProjects(pages) {
+  pages.innerHTML = `<section class="account-stage wide shimmer-page" aria-busy="true" aria-label="Loading">
+    <div class="shimmer-banner"><span class="shimmer-block shimmer-kicker"></span><span class="shimmer-block shimmer-title"></span><span class="shimmer-block shimmer-lead"></span></div>
+    <div class="shimmer-grid">${Array.from({ length: 4 }, () => `<article class="shimmer-card"><span class="shimmer-block shimmer-kicker"></span><span class="shimmer-block shimmer-title"></span><span class="shimmer-block shimmer-lead"></span></article>`).join("")}</div>
+  </section>`;
   const lessonIds = registry.filter((entry) => entry.lesson);
   const cards = await loadCards(lessonIds);
   const group = (title, list) => list.length ? `<h2>${title}</h2><div class="lesson-grid">${list.map((p) => `
@@ -88,6 +92,10 @@ function legacyWorlds(robots) {
 }
 
 export async function showMyRobots(pages) {
+  pages.innerHTML = `<section class="account-stage wide shimmer-page" aria-busy="true" aria-label="Loading">
+    <div class="shimmer-banner"><span class="shimmer-block shimmer-kicker"></span><span class="shimmer-block shimmer-title"></span><span class="shimmer-block shimmer-lead"></span></div>
+    <div class="shimmer-grid">${Array.from({ length: 4 }, () => `<article class="shimmer-card"><span class="shimmer-block shimmer-kicker"></span><span class="shimmer-block shimmer-title"></span><span class="shimmer-block shimmer-lead"></span></article>`).join("")}</div>
+  </section>`;
   const parts = await loadCatalogParts();
   const render = () => {
     const data = loadBuilds(parts);

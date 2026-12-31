@@ -137,6 +137,10 @@ function listHtml(items, selected) {
 }
 
 export async function showParts(pages, selectedId) {
+  pages.innerHTML = `<section class="account-stage wide shimmer-page" aria-busy="true" aria-label="Loading">
+    <div class="shimmer-banner"><span class="shimmer-block shimmer-kicker"></span><span class="shimmer-block shimmer-title"></span><span class="shimmer-block shimmer-lead"></span></div>
+    <div class="shimmer-grid">${Array.from({ length: 4 }, () => `<article class="shimmer-card"><span class="shimmer-block shimmer-kicker"></span><span class="shimmer-block shimmer-title"></span><span class="shimmer-block shimmer-lead"></span></article>`).join("")}</div>
+  </section>`;
   const library = await loadLibrary();
   pages.innerHTML = `
     <section class="panel">

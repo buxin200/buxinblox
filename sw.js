@@ -1,4 +1,4 @@
-const CACHE = "buxinblox-v17";
+const CACHE = "buxinblox-v18";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(["./", "./index.html", "./css/base.css", "./css/layout.css", "./css/home.css", "./css/flow.css", "./css/pages.css", "./css/account.css", "./js/app.js"])));

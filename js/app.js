@@ -4,7 +4,7 @@ import { lowGraphics, setLowGraphics } from "./core/quality.js";
 import { $ } from "./ui/dom.js";
 import { say } from "./ui/toast.js";
 import { importSite } from "./account/content.js";
-import { guestLocked, mountAccountBar, needsStart, remind, showAdmin, showClaim, showIdCard, showIndividualRegister, showPaid, showPay, showProfile, showReset, showSchool, showSchoolRegister, showSignIn, showStart } from "./account/pages.js";
+import { guestLocked, mountAccountBar, needsStart, remind, showAdmin, showClaim, showIdCard, showIndividualRegister, showPageShimmer, showPaid, showPay, showProfile, showReset, showSchool, showSchoolRegister, showSignIn, showStart } from "./account/pages.js";
 import { showDroneWait, showDroneWorlds } from "./ui/drone-start.js";
 import { beat, pingRender, pullProgress, pushProgress, refreshAccount } from "./account/session.js";
 
@@ -173,6 +173,7 @@ async function start() {
     document.body.classList.add("pages");
     $("work").hidden = true;
     pages.hidden = false;
+    if (["pay", "paid", "school", "admin", "id-card", "profile"].includes(page)) showPageShimmer(pages, page === "pay" ? "pay" : page === "admin" || page === "school" ? page : "page");
     if (page === "signin") showSignIn(pages);
     else if (page === "school-register") showSchoolRegister(pages);
     else if (page === "individual-register") showIndividualRegister(pages);
@@ -185,6 +186,12 @@ async function start() {
     else if (page === "profile") await showProfile(pages);
     else await showAdmin(pages);
     return;
+  }
+  if (["my-robots", "projects", "parts"].includes(page)) {
+    document.body.classList.add("pages");
+    $("work").hidden = true;
+    pages.hidden = false;
+    showPageShimmer(pages, page === "parts" ? "page" : "school");
   }
   await checking.catch(() => {});
   if (builtId) {

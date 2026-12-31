@@ -61,6 +61,23 @@
   </header>
 
   <section id="pages" class="pages" hidden></section>
+  <script>
+    (function () {
+      var page = new URLSearchParams(location.search).get("page") || "";
+      var wait = { pay: 3, school: 4, admin: 4, "id-card": 1, profile: 1, paid: 1, "my-robots": 4, projects: 4, parts: 4 };
+      if (!wait[page]) return;
+      document.body.classList.add("pages");
+      var work = document.getElementById("work");
+      if (work) work.hidden = true;
+      var pages = document.getElementById("pages");
+      var cards = "";
+      for (var i = 0; i < wait[page]; i++) {
+        cards += '<article class="shimmer-card"><span class="shimmer-block shimmer-kicker"></span><span class="shimmer-block shimmer-title"></span><span class="shimmer-block shimmer-lead"></span><span class="shimmer-block shimmer-btn"></span><span class="shimmer-block shimmer-btn"></span></article>';
+      }
+      pages.hidden = false;
+      pages.innerHTML = '<section class="account-stage wide shimmer-page" aria-busy="true" aria-label="Loading"><div class="shimmer-banner"><span class="shimmer-block shimmer-kicker"></span><span class="shimmer-block shimmer-title"></span><span class="shimmer-block shimmer-lead"></span></div><div class="shimmer-grid">' + cards + "</div></section>";
+    })();
+  </script>
 
   <main id="work" data-mobile="blocks">
     <div class="program-bar card">
