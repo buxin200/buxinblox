@@ -100,12 +100,12 @@ export async function neonPasswordSignUp(email, password, name) {
   await waitForSignIn();
 }
 
-export async function signUpIndividual(email, password) {
+export async function signUpIndividual(email, password, name, country) {
   const client = await neonClient();
-  const result = await client.auth.signUp.email({ email, password, name: email });
+  const result = await client.auth.signUp.email({ email, password, name: name || email });
   if (result?.error) throw new Error(result.error.message || "The account could not be created.");
   await waitForSignIn();
-  const account = await rpc("register_individual");
+  const account = await rpc("register_individual", { display_name: name, country });
   saveSession({ account });
   return account;
 }

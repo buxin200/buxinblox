@@ -29,7 +29,7 @@
     (function () {
       var q = new URLSearchParams(location.search);
       var page = q.get("page") || "";
-      var account = ["start", "signin", "school-register", "individual-register", "reset", "claim", "pay", "paid", "school", "admin"];
+      var account = ["start", "signin", "school-register", "individual-register", "reset", "claim", "pay", "paid", "school", "admin", "id-card", "profile"];
       if (q.get("project") || q.get("build") || (page && account.indexOf(page) < 0)) {
         document.querySelectorAll("link[data-later]").forEach(function (link) { link.rel = "stylesheet"; });
       }

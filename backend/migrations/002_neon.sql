@@ -226,7 +226,8 @@ BEGIN
     END IF;
     RETURN json_build_object(
       'role', 'student', 'paid', paid_until_active(school.paid_until), 'name', u.display_name,
-      'schoolId', school.id, 'paidUntil', school.paid_until, 'disabled', FALSE,
+      'schoolId', school.id, 'schoolName', school.name, 'schoolCode', school.school_code,
+      'studentCode', u.student_code, 'paidUntil', school.paid_until, 'disabled', FALSE,
       'remind', school.paid_until IS NOT NULL AND school.paid_until > NOW() AND school.paid_until < NOW() + INTERVAL '5 days'
     );
   END IF;
@@ -683,6 +684,11 @@ BEGIN
     RAISE NOTICE 'Enable the Neon Data API, then run the GRANT section of this file again.';
     RETURN;
   END IF;
+  GRANT EXECUTE ON FUNCTION app_uid() TO authenticated;
+  GRANT EXECUTE ON FUNCTION app_user() TO authenticated;
+  GRANT EXECUTE ON FUNCTION app_role() TO authenticated;
+  GRANT EXECUTE ON FUNCTION app_school_id() TO authenticated;
+  GRANT EXECUTE ON FUNCTION is_platform_admin() TO authenticated;
   GRANT EXECUTE ON FUNCTION account_state() TO authenticated;
   GRANT EXECUTE ON FUNCTION register_individual() TO authenticated;
   GRANT EXECUTE ON FUNCTION register_school(TEXT, TEXT, TEXT, TEXT) TO authenticated;

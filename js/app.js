@@ -4,7 +4,8 @@ import { lowGraphics, setLowGraphics } from "./core/quality.js";
 import { $ } from "./ui/dom.js";
 import { say } from "./ui/toast.js";
 import { importSite } from "./account/content.js";
-import { guestLocked, mountAccountBar, needsStart, remind, showAdmin, showClaim, showIndividualRegister, showPaid, showPay, showReset, showSchool, showSchoolRegister, showSignIn, showStart } from "./account/pages.js";
+import { guestLocked, mountAccountBar, needsStart, remind, showAdmin, showClaim, showIdCard, showIndividualRegister, showPaid, showPay, showProfile, showReset, showSchool, showSchoolRegister, showSignIn, showStart } from "./account/pages.js";
+import { showDroneWait, showDroneWorlds } from "./ui/drone-start.js";
 import { beat, pingRender, pullProgress, pushProgress, refreshAccount } from "./account/session.js";
 
 const HOME_CSS = new Set(["css/base.css", "css/layout.css", "css/pages.css", "css/flow.css", "css/home.css", "css/feedback.css", "css/account.css", "css/screens.css"]);
@@ -80,15 +81,18 @@ async function openLab(ids) {
 
 async function openDrone(ids, params) {
   const step = Number(params.get("step")) || 1;
+  document.body.classList.add("pages");
+  $("work").hidden = true;
+  $("pages").hidden = false;
+  markNav("drone");
+  if (step === 1) {
+    showDroneWorlds($("pages"), say);
+    return;
+  }
+  showDroneWait($("pages"), step === 3 ? 3 : 2);
   const drone = await importSite("js/drone/page.js");
   if (step === 3) await drone.openDroneProgram(ids, { markNav, startPages });
-  else {
-    document.body.classList.add("pages");
-    $("work").hidden = true;
-    $("pages").hidden = false;
-    markNav("drone");
-    await drone.showDronePages($("pages"), step);
-  }
+  else await drone.showDronePages($("pages"), step);
 }
 
 async function openLegacyWorld(params) {
@@ -168,7 +172,7 @@ async function start() {
     checking.catch(() => {});
     return;
   }
-  if (["signin", "school-register", "individual-register", "reset", "claim", "pay", "paid", "school", "admin"].includes(page)) {
+  if (["signin", "school-register", "individual-register", "reset", "claim", "pay", "paid", "school", "admin", "id-card", "profile"].includes(page)) {
     document.body.classList.add("pages");
     $("work").hidden = true;
     pages.hidden = false;
@@ -180,6 +184,8 @@ async function start() {
     else if (page === "pay") await showPay(pages);
     else if (page === "paid") await showPaid(pages, params.get("payment"));
     else if (page === "school") await showSchool(pages);
+    else if (page === "id-card") await showIdCard(pages);
+    else if (page === "profile") await showProfile(pages);
     else await showAdmin(pages);
     return;
   }

@@ -5,6 +5,7 @@ import {
   neonPasswordSignUp, signInEmail, signInStudent, signOutRemote, signUpIndividual, signUpSchool,
 } from "./session.js";
 import { say } from "../ui/toast.js";
+import { bindIdCardButtons, idCardHtml } from "./id-card.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -16,16 +17,65 @@ function needNeon(pages) {
   return true;
 }
 
+const initials = (name) => String(name || "B").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "B";
+
+const ROBOTS = [
+  { src: "assets/images/robot-car.jpg", name: "Robot car", dark: false },
+  { src: "assets/images/robot-car-smart.jpg", name: "Smart car", dark: false },
+  { src: "assets/images/robot-car-obstacle.jpg", name: "Obstacle car", dark: false },
+  { src: "assets/images/robot-car-soccer.jpg", name: "Soccer car", dark: false },
+  { src: "assets/images/models/robots/line-follower.png", name: "Line follower", dark: true },
+  { src: "assets/images/models/robots/robot-arm.png", name: "Robot arm", dark: true },
+  { src: "assets/images/robotic-arm.jpg", name: "Arm lab", dark: false },
+  { src: "assets/images/models/robots/drone.png", name: "Drone", dark: true },
+  { src: "assets/images/models/robots/traffic-light.png", name: "Traffic light", dark: true },
+  { src: "assets/images/traffic-light.jpg", name: "Street light", dark: false },
+  { src: "assets/images/automatic-door.jpg", name: "Automatic door", dark: false },
+];
+
+function robotGallery() {
+  return `<div class="robot-gallery account-rise"><h2>Robots and projects</h2><div class="robot-row">${ROBOTS.map((robot, i) =>
+    `<figure class="robot-tile ${robot.dark ? "dark" : ""}" style="animation-delay:${i * 0.05}s"><img src="${robot.src}" alt="${esc(robot.name)}"><figcaption>${esc(robot.name)}</figcaption></figure>`).join("")}</div></div>`;
+}
+
+function ask(message, yes = "Yes") {
+  return new Promise((resolve) => {
+    document.querySelector(".ask-overlay")?.remove();
+    const box = document.createElement("div");
+    box.className = "id-overlay ask-overlay";
+    box.innerHTML = `<div class="id-overlay-box account-rise"><p class="account-kicker">Please confirm</p><h2>${esc(message)}</h2>
+      <p class="id-card-actions"><button type="button" class="big gold" data-yes>${esc(yes)}</button><button type="button" class="big" data-no>Cancel</button></p></div>`;
+    document.body.append(box);
+    const done = (value) => { box.remove(); resolve(value); };
+    box.querySelector("[data-yes]").onclick = () => done(true);
+    box.querySelector("[data-no]").onclick = () => done(false);
+    box.onclick = (e) => { if (e.target === box) done(false); };
+  });
+}
+
 export function showStart(pages) {
-  document.body.classList.add("pages", "at-home");
-  pages.innerHTML = `<section class="account-start">
-    <h1>Who is using BuxinBlox?</h1>
-    <div class="account-choices">
-      <button type="button" data-choice="school"><b>School</b><span>A school account for students</span></button>
-      <button type="button" data-choice="individual"><b>Individual</b><span>Your own account, $5 a month</span></button>
-      <button type="button" data-choice="guest"><b>Guest</b><span>Breadboard Lab and 3 projects</span></button>
+  document.body.classList.add("pages", "account-home");
+  document.body.classList.remove("at-home");
+  pages.innerHTML = `<section class="account-stage wide account-rise">
+    <div class="account-banner">
+      <div>
+        <p class="account-kicker">Build • Learn • Innovate</p>
+        <h1>Who is using BuxinBlox?</h1>
+        <p class="account-lead">Choose a school, your own account, or a guest visit. Then build robots, circuits and drones.</p>
+      </div>
+      <div class="account-float" aria-hidden="true">
+        <img src="assets/images/models/robots/line-follower.png" alt="">
+        <img src="assets/images/models/robots/drone.png" alt="">
+        <img src="assets/images/models/robots/robot-arm.png" alt="">
+      </div>
     </div>
-    <p><a href="index.html?page=signin">Sign in</a> · <a href="index.html?page=reset">Forgot password</a></p>
+    <div class="account-choices">
+      <button type="button" class="account-rise" data-choice="school"><img src="assets/images/robot-car.jpg" alt=""><b>School</b><span>Register the school, add students, and print their ID cards.</span></button>
+      <button type="button" class="account-rise" data-choice="individual"><img class="cutout" src="assets/images/models/robots/drone.png" alt=""><b>Individual</b><span>Create your account with your name and country, then choose a plan.</span></button>
+      <button type="button" class="account-rise" data-choice="guest"><img src="assets/images/traffic-light.jpg" alt=""><b>Guest</b><span>Try Breadboard Lab, Traffic Light and two free lessons.</span></button>
+    </div>
+    ${robotGallery()}
+    <p class="account-links"><a href="index.html?page=signin">Sign in</a> · <a href="index.html?page=reset">Forgot password</a></p>
   </section>`;
   pages.querySelectorAll("[data-choice]").forEach((b) => {
     b.onclick = () => {
@@ -38,23 +88,43 @@ export function showStart(pages) {
 }
 
 function formPage(pages, title, fields, submit, extra = "") {
-  pages.innerHTML = `<section class="account-card"><h1>${title}</h1><form>${fields.map((f) =>
+  pages.innerHTML = `<section class="account-card account-rise"><h1>${title}</h1><form>${fields.map((f) =>
     `<label>${esc(f.label)}<input name="${f.name}" type="${f.type || "text"}" ${f.required === false ? "" : "required"} autocomplete="${f.auto || "on"}"></label>`).join("")}
     <button class="big gold" type="submit">${submit}</button><p class="account-error" hidden></p></form>${extra}</section>`;
   return pages.querySelector("form");
 }
 
+function registerShell(kicker, title, lead, image, formHtml, extra) {
+  return `<section class="account-stage wide account-rise"><div class="account-split">
+    <div class="account-banner compact">
+      <div>
+        <p class="account-kicker">${kicker}</p>
+        <h1>${title}</h1>
+        <p class="account-lead">${lead}</p>
+      </div>
+      <img class="${image.endsWith(".png") ? "cutout" : ""}" src="${image}" alt="">
+    </div>
+    <div class="account-form-panel"><form>${formHtml}<button class="big gold" type="submit">Create account</button><p class="account-error" hidden></p></form>${extra}</div>
+  </div></section>`;
+}
+
 export function showIndividualRegister(pages) {
   if (needNeon(pages)) return;
-  const form = formPage(pages, "Create an individual account", [
-    { name: "email", label: "Email", type: "email", auto: "email" },
-    { name: "password", label: "Password", type: "password", auto: "new-password" },
-  ], "Create account", `<p><a href="index.html?page=signin">Already have an account? Sign in</a></p>`);
+  pages.innerHTML = registerShell("Individual", "Create an individual account", "Enter your name, country, email and password. After you register, choose a plan before the lessons open.", "assets/images/models/robots/drone.png", `
+    <label>Your name<input name="name" required autocomplete="name"></label>
+    <label>Country<input name="country" required autocomplete="country-name" list="country-list"></label>
+    <datalist id="country-list"><option>Gambia</option><option>Senegal</option><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>United Kingdom</option><option>United States</option></datalist>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Password<input name="password" type="password" required autocomplete="new-password"></label>
+  `, `<p><a href="index.html?page=signin">Already have an account? Sign in</a></p>`);
+  const form = pages.querySelector("form");
+  form.querySelector("button").textContent = "Create account";
   form.onsubmit = async (e) => {
     e.preventDefault();
     try {
       const data = Object.fromEntries(new FormData(form));
-      await signUpIndividual(data.email, data.password);
+      if (!String(data.name || "").trim() || !String(data.country || "").trim()) throw new Error("Enter your name and country.");
+      await signUpIndividual(data.email, data.password, data.name.trim(), data.country.trim());
       setChoice("individual");
       go("?page=pay");
     } catch (err) { form.querySelector(".account-error").hidden = false; form.querySelector(".account-error").textContent = err.message; }
@@ -63,11 +133,17 @@ export function showIndividualRegister(pages) {
 
 export function showSchoolRegister(pages) {
   if (needNeon(pages)) return;
-  const form = formPage(pages, "Register a school", [
-    { name: "name", label: "School name" }, { name: "address", label: "Address" },
-    { name: "email", label: "Email", type: "email" }, { name: "phone", label: "Phone" },
-    { name: "country", label: "Country" }, { name: "password", label: "Password", type: "password", auto: "new-password" },
-  ], "Register school", `<p><a href="index.html?page=signin">Already registered? Sign in</a></p>`);
+  pages.innerHTML = registerShell("School", "Register a school", "Create the school account, then add students and their ID cards. After registration, choose a school plan.", "assets/images/robot-car.jpg", `
+    <label>School name<input name="name" required></label>
+    <label>Address<input name="address" required></label>
+    <label>Email<input name="email" type="email" required></label>
+    <label>Phone<input name="phone" required></label>
+    <label>Country<input name="country" required list="country-list"></label>
+    <datalist id="country-list"><option>Gambia</option><option>Senegal</option><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>United Kingdom</option><option>United States</option></datalist>
+    <label>Password<input name="password" type="password" required autocomplete="new-password"></label>
+  `, `<p><a href="index.html?page=signin">Already registered? Sign in</a></p>`);
+  const form = pages.querySelector("form");
+  form.querySelector("button").textContent = "Register school";
   form.onsubmit = async (e) => {
     e.preventDefault();
     try {
@@ -80,11 +156,13 @@ export function showSchoolRegister(pages) {
 
 export function showSignIn(pages) {
   if (needNeon(pages)) return;
-  pages.innerHTML = `<section class="account-card"><h1>Sign in</h1>
+  pages.innerHTML = `<section class="account-stage account-rise"><div class="account-banner compact">
+    <div><p class="account-kicker">Welcome back</p><h1>Sign in</h1><p class="account-lead">Schools and individuals use email. Students use the school code, name and student ID.</p></div>
+    <img class="cutout" src="assets/images/models/robots/robot-arm.png" alt="Robot arm"></div>
     <div class="account-tabs"><button type="button" data-tab="email" class="on">Email</button><button type="button" data-tab="student">Student</button></div>
     <form data-form="email"><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required></label><button class="big gold">Sign in</button></form>
     <form data-form="student" hidden><label>School code<input name="schoolCode" required></label><label>Student name<input name="name" required></label><label>Student ID<input name="studentId" required></label><button class="big gold">Sign in</button></form>
-    <p class="account-error" hidden></p><p><a href="index.html?page=reset">Forgot password</a> · <a href="index.html?page=claim">Moved account</a></p></section>`;
+    <p class="account-error" hidden></p><p class="account-links"><a href="index.html?page=reset">Forgot password</a> · <a href="index.html?page=claim">Moved account</a></p></section>`;
   const err = pages.querySelector(".account-error");
   pages.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
     pages.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("on", x === b));
@@ -152,10 +230,10 @@ export function showReset(pages, token) {
 }
 
 const PLANS = [
-  { id: "individual", label: "Individual", usd: "5.00", seats: 1 },
-  { id: "school20", label: "School 20", usd: "100.00", seats: 20 },
-  { id: "school100", label: "School 100", usd: "250.00", seats: 100 },
-  { id: "school_ultimate", label: "School Ultimate", usd: "500.00", seats: null },
+  { id: "individual", label: "Individual", usd: "5.00", seats: 1, blurb: "One person, every paid lesson and robot." },
+  { id: "school20", label: "School 20", usd: "100.00", seats: 20, blurb: "A class of up to 20 students." },
+  { id: "school100", label: "School 100", usd: "250.00", seats: 100, blurb: "A larger school, up to 100 students." },
+  { id: "school_ultimate", label: "School Ultimate", usd: "500.00", seats: null, blurb: "Unlimited students for the whole school." },
 ];
 
 async function paymentHistory(account) {
@@ -175,14 +253,27 @@ export async function showPay(pages) {
   const school = account.role === "school_admin";
   const list = school ? PLANS.filter((p) => p.id !== "individual") : PLANS.filter((p) => p.id === "individual");
   const history = await paymentHistory(account);
-  pages.innerHTML = `<section class="account-card"><h1>${school ? "Choose a school plan" : "Individual plan"}</h1>
-    <p>Each payment gives 30 days. There is no automatic charge.</p>
-    <p>Plan: ${esc(account.plan || (account.paid ? "Individual" : "none"))} · Renewal: ${esc(account.paidUntil || "not paid")}</p>
-    <div class="plan-grid">${list.map((p) => `<article><b>${esc(p.label)}</b><span>$${esc(p.usd)} / month</span><span class="gmd">GMD price loads from the payment server</span><span>${p.seats ? p.seats + " students" : "Unlimited students"}</span>
-      <button class="big" data-plan="${p.id}" data-pay="paypal">PayPal</button>
-      <button class="big gold" data-plan="${p.id}" data-pay="modem">Modem Pay</button></article>`).join("")}</div>
+  pages.innerHTML = `<section class="account-stage wide account-rise"><div class="account-banner">
+    <div>
+      <p class="account-kicker">${school ? "School plan" : "Individual plan"}</p>
+      <h1>${school ? "Choose a school plan" : "Choose your plan"}</h1>
+      <p class="account-lead">Each payment gives 30 days. There is no automatic charge.</p>
+      <p>Current plan: <b>${esc(account.plan || (account.paid ? "Individual" : "none"))}</b> · Renewal: ${esc(account.paidUntil ? String(account.paidUntil).slice(0, 10) : "not paid")}</p>
+    </div>
+    <img class="${school ? "" : "cutout"}" src="${school ? "assets/images/robot-car.jpg" : "assets/images/models/robots/drone.png"}" alt="">
+    </div>
+    <div class="plan-grid">${list.map((p, i) => `<article class="account-rise ${i === list.length - 1 && school ? "featured" : i === 0 && !school ? "featured" : ""}">
+      <p class="account-kicker">${p.seats ? p.seats + (p.seats === 1 ? " seat" : " seats") : "Unlimited"}</p>
+      <b>${esc(p.label)}</b>
+      <span class="plan-price">$${esc(p.usd)}</span>
+      <span>per month</span>
+      <span>${esc(p.blurb)}</span>
+      <span class="gmd">GMD price loads from the payment server</span>
+      <button class="big" type="button" data-plan="${p.id}" data-pay="paypal">Pay with PayPal</button>
+      <button class="big gold" type="button" data-plan="${p.id}" data-pay="modem">Pay with Modem Pay</button>
+    </article>`).join("")}</div>
     <h2>Payment history</h2>
-    <ul>${history.map((p) => `<li>${esc(p.created_at)} · ${esc(p.plan)} · ${esc(p.provider)} · ${esc(p.currency)} ${esc(p.amount)} · ${esc(p.status)}</li>`).join("") || "<li>No payments yet.</li>"}</ul>
+    <ul class="pay-history">${history.map((p) => `<li>${esc(p.created_at)} · ${esc(p.plan)} · ${esc(p.provider)} · ${esc(p.currency)} ${esc(p.amount)} · ${esc(p.status)}</li>`).join("") || "<li>No payments yet.</li>"}</ul>
     <p class="account-error" hidden></p></section>`;
   api("/api/plans", { token: false }).then((data) => {
     const byId = Object.fromEntries((data.plans || []).map((p) => [p.id, p]));
@@ -227,31 +318,99 @@ export async function showPaid(pages, paymentId) {
   pages.innerHTML = `<section class="account-card"><h1>Payment not confirmed yet</h1><p>If you paid, wait a moment and refresh. Access opens only after the server confirms the payment.</p><a class="big" href="index.html?page=pay">Back to plans</a></section>`;
 }
 
+function studentCard(account, student) {
+  return {
+    name: student.display_name,
+    studentCode: student.student_code,
+    schoolName: account.name,
+    schoolCode: account.schoolCode,
+  };
+}
+
+function showCardPanel(pages, card) {
+  pages.querySelector(".id-overlay")?.remove();
+  const overlay = document.createElement("div");
+  overlay.className = "id-overlay";
+  overlay.innerHTML = `<div class="id-overlay-box account-rise"><p class="account-kicker">Student ID</p><h2>Student ID card</h2>${idCardHtml(card)}
+    <p class="id-card-actions"><button type="button" class="big" data-id-png>Download PNG</button> <button type="button" class="big gold" data-id-pdf>Download PDF</button> <button type="button" class="big" data-close-card>Close</button></p></div>`;
+  pages.append(overlay);
+  bindIdCardButtons(overlay, card);
+  overlay.querySelector("[data-close-card]").onclick = () => overlay.remove();
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+}
+
+export async function showIdCard(pages) {
+  const account = await refreshAccount();
+  if (!account || account.role !== "student") { go("?page=signin"); return; }
+  const card = { name: account.name, studentCode: account.studentCode, schoolName: account.schoolName, schoolCode: account.schoolCode };
+  pages.innerHTML = `<section class="account-stage account-rise"><p class="account-kicker">Student</p><h1>My ID card</h1>
+    <p class="account-lead">Show this card, or download it as a PNG or PDF.</p>
+    ${idCardHtml(card)}
+    <p class="id-card-actions"><button type="button" class="big" data-id-png>Download PNG</button> <button type="button" class="big gold" data-id-pdf>Download PDF</button></p>
+    <p class="account-links"><a href="index.html?page=profile">Open profile</a> · <a href="index.html">Back</a></p>
+  </section>`;
+  bindIdCardButtons(pages, card);
+}
+
 export async function showSchool(pages) {
   const account = await refreshAccount();
   if (!account || account.role !== "school_admin") { go("?page=signin"); return; }
-  const client = await (await import("./neon.js")).neonClient();
-  const { data: students } = await client.from("users").select("id, display_name, student_code, disabled").eq("role", "student").eq("school_id", account.schoolId);
+  let students = [];
+  let listError = "";
+  try { students = await rpc("school_list_students") || []; }
+  catch (err) {
+    try {
+      const client = await (await import("./neon.js")).neonClient();
+      const listed = await client.from("users").select("id, display_name, student_code, disabled").eq("role", "student").eq("school_id", account.schoolId);
+      if (listed.error) throw new Error(listed.error.message);
+      students = listed.data || [];
+    } catch (fallback) {
+      listError = fallback.message || err.message || "The student list could not be loaded.";
+    }
+  }
   const pay = await paymentHistory(account);
-  pages.innerHTML = `<section class="account-card wide"><h1>${esc(account.name)}</h1>
-    <p>School code: <b>${esc(account.schoolCode)}</b> · Plan: ${esc(account.plan || "none")} · Seats used: ${account.seatsUsed}${account.seatLimit ? " / " + account.seatLimit : ""} · Renewal: ${esc(account.paidUntil || "not paid")}</p>
+  pages.innerHTML = `<section class="account-stage wide account-rise"><div class="account-banner">
+    <div>
+      <p class="account-kicker">School dashboard</p>
+      <h1>${esc(account.name)}</h1>
+      <p class="account-lead">Each student has their own ID. View the ID card, or reset only that one student.</p>
+    </div>
+    <img src="assets/images/robot-car.jpg" alt="Robot car"></div>
+    <div class="school-stats">
+      <article><small>School code</small><b>${esc(account.schoolCode)}</b></article>
+      <article><small>Plan</small><b>${esc(account.plan || "none")}</b></article>
+      <article><small>Seats</small><b>${esc(account.seatsUsed)}${account.seatLimit ? " / " + esc(account.seatLimit) : ""}</b></article>
+      <article><small>Renewal</small><b>${esc(account.paidUntil ? String(account.paidUntil).slice(0, 10) : "not paid")}</b></article>
+    </div>
     ${account.paid ? "" : `<p><a class="big gold" href="index.html?page=pay">Pay to unlock the school</a></p>`}
-    <form id="add-student"><label>Student name<input name="name" required maxlength="40"></label><button class="big">Add student</button></form>
-    <label>Add many names from a CSV<textarea id="csv" rows="4" placeholder="One name on each line"></textarea></label>
+    <form id="add-student" class="school-add"><label>Student name<input name="name" required maxlength="40" placeholder="Student name"></label><button class="big gold" type="submit">Add student</button></form>
+    <label class="csv-box">Add many names from a CSV<textarea id="csv" rows="3" placeholder="One name on each line"></textarea></label>
     <button class="big" id="csv-go" type="button">Add CSV names</button>
-    <table><thead><tr><th>Name</th><th>Student ID</th><th></th></tr></thead><tbody>
-    ${(students || []).map((s) => `<tr><td>${esc(s.display_name)}${s.disabled ? " (disabled)" : ""}</td><td>${esc(s.student_code)}</td><td>
-      <button data-edit="${s.id}">Edit</button><button data-reset="${s.id}">Reset ID</button>
-      <button data-disable="${s.id}" data-on="${s.disabled ? "0" : "1"}">${s.disabled ? "Enable" : "Disable"}</button>
-      <button data-remove="${s.id}">Remove</button></td></tr>`).join("")}
-    </tbody></table>
+    <h2>Students</h2>
+    ${listError ? `<p class="account-error">${esc(listError)}</p>` : ""}
+    <div class="student-grid">
+    ${students.length ? students.map((s) => `<article class="student-card account-rise">
+      <div class="student-avatar">${esc(initials(s.display_name))}</div>
+      <div><b>${esc(s.display_name)}${s.disabled ? " (disabled)" : ""}</b><small>Student ID</small><div class="student-id">${esc(s.student_code)}</div></div>
+      <div class="student-actions">
+        <button type="button" class="view-card" data-card="${esc(s.id)}">View ID card</button>
+        <button type="button" data-edit="${esc(s.id)}">Edit name</button>
+        <button type="button" data-reset="${esc(s.id)}">Reset this ID</button>
+        <button type="button" data-disable="${esc(s.id)}" data-on="${s.disabled ? "0" : "1"}">${s.disabled ? "Enable" : "Disable"}</button>
+        <button type="button" class="danger" data-remove="${esc(s.id)}">Remove</button>
+      </div>
+    </article>`).join("") : `<p>No students added yet.</p>`}
+    </div>
     <h2>Payment history</h2>
-    <ul>${pay.map((p) => `<li>${esc(p.created_at)} · ${esc(p.plan)} · ${esc(p.provider)} · ${esc(p.currency)} ${esc(p.amount)} · ${esc(p.status)}</li>`).join("") || "<li>No payments yet.</li>"}</ul>
+    <ul class="pay-history">${pay.map((p) => `<li>${esc(p.created_at)} · ${esc(p.plan)} · ${esc(p.provider)} · ${esc(p.currency)} ${esc(p.amount)} · ${esc(p.status)}</li>`).join("") || "<li>No payments yet.</li>"}</ul>
   </section>`;
   pages.querySelector("#add-student").onsubmit = async (e) => {
     e.preventDefault();
-    try { await rpc("school_add_student", { student_name: new FormData(e.target).get("name") }); showSchool(pages); }
-    catch (err) { say(err.message); }
+    try {
+      const added = await rpc("school_add_student", { student_name: new FormData(e.target).get("name") });
+      await showSchool(pages);
+      if (added) showCardPanel(pages, studentCard(account, added));
+    } catch (err) { say(err.message); }
   };
   pages.querySelector("#csv-go").onclick = async () => {
     try {
@@ -262,9 +421,26 @@ export async function showSchool(pages) {
       showSchool(pages);
     } catch (err) { say(err.message); }
   };
-  pages.querySelectorAll("[data-reset]").forEach((b) => b.onclick = async () => { await rpc("school_edit_student", { student_id: b.dataset.reset, reset_id: true }); showSchool(pages); });
+  pages.querySelectorAll("[data-card]").forEach((b) => b.onclick = () => {
+    const student = students.find((s) => s.id === b.dataset.card);
+    if (student) showCardPanel(pages, studentCard(account, student));
+  });
+  pages.querySelectorAll("[data-reset]").forEach((b) => b.onclick = async () => {
+    const student = students.find((s) => s.id === b.dataset.reset);
+    if (!student) return;
+    if (!await ask(`Reset the student ID for ${student.display_name} only? The other students keep their IDs.`, "Reset this ID")) return;
+    try {
+      await rpc("school_reset_student_id", { student_id: student.id });
+      say(`New student ID saved for ${student.display_name}.`);
+      showSchool(pages);
+    } catch (err) { say(err.message); }
+  });
   pages.querySelectorAll("[data-disable]").forEach((b) => b.onclick = async () => { await rpc("school_edit_student", { student_id: b.dataset.disable, set_disabled: b.dataset.on === "1" }); showSchool(pages); });
-  pages.querySelectorAll("[data-remove]").forEach((b) => b.onclick = async () => { if (confirm("Remove this student?")) { await rpc("school_remove_student", { student_id: b.dataset.remove }); showSchool(pages); } });
+  pages.querySelectorAll("[data-remove]").forEach((b) => b.onclick = async () => {
+    if (!await ask("Remove this student?", "Remove")) return;
+    await rpc("school_remove_student", { student_id: b.dataset.remove });
+    showSchool(pages);
+  });
   pages.querySelectorAll("[data-edit]").forEach((b) => b.onclick = async () => {
     const name = prompt("Student name");
     if (name) { await rpc("school_edit_student", { student_id: b.dataset.edit, new_name: name }); showSchool(pages); }
@@ -279,20 +455,55 @@ function csvDownload(name, rows) {
   a.click();
 }
 
+export async function showProfile(pages) {
+  const account = await refreshAccount();
+  if (!account) { go("?page=signin"); return; }
+  const role = account.role === "school_admin" ? "School" : account.role === "platform_admin" ? "Admin" : account.role === "student" ? "Student" : "Individual";
+  const rows = [
+    ["Name", account.name],
+    ["Role", role],
+    account.email ? ["Email", account.email] : null,
+    account.country ? ["Country", account.country] : null,
+    account.schoolName ? ["School", account.schoolName] : null,
+    account.schoolCode ? ["School code", account.schoolCode] : null,
+    account.studentCode ? ["Student ID", account.studentCode] : null,
+    account.plan ? ["Plan", account.plan] : null,
+    account.paidUntil ? ["Renewal", String(account.paidUntil).slice(0, 10)] : null,
+  ].filter(Boolean);
+  pages.innerHTML = `<section class="account-stage account-rise"><p class="account-kicker">${esc(role)} profile</p><h1>${esc(account.name || "Profile")}</h1>
+    <div class="profile-grid"><div class="profile-avatar">${esc(initials(account.name))}</div>
+    <div class="profile-list">${rows.map(([label, value]) => `<p><small>${esc(label)}</small><br><b>${esc(value)}</b></p>`).join("")}</div></div>
+    <p class="id-card-actions">
+      ${account.role === "student" ? `<a class="big" href="index.html?page=id-card">View ID card</a>` : ""}
+      ${account.role === "school_admin" ? `<a class="big" href="index.html?page=school">Open school dashboard</a>` : ""}
+      ${account.role === "platform_admin" ? `<a class="big" href="index.html?page=admin">Open admin</a>` : ""}
+      ${account.role === "individual" || account.role === "school_admin" ? `<a class="big gold" href="index.html?page=pay">Open plan</a>` : ""}
+    </p>
+  </section>`;
+}
+
 export async function showAdmin(pages) {
   const account = await refreshAccount();
   if (!account || account.role !== "platform_admin") { go("?page=signin"); return; }
   const data = await rpc("admin_overview");
   const online = Object.fromEntries((data.online || []).map((row) => [row.kind, row.n]));
-  pages.innerHTML = `<section class="account-card wide"><h1>Platform admin</h1>
+  pages.innerHTML = `<section class="account-stage wide account-rise"><div class="account-banner compact">
+    <div><p class="account-kicker">Admin profile</p><h1>Platform admin</h1>
+    <p class="account-lead">${esc(account.name || account.email || "Admin")} · ${esc(account.email || "")}</p></div>
+    <img class="cutout" src="assets/images/models/robots/robot-arm.png" alt=""></div>
+    <div class="school-stats">
+      <article><small>Schools</small><b>${esc(data.totals?.schools || 0)}</b></article>
+      <article><small>Students</small><b>${esc(data.totals?.students || 0)}</b></article>
+      <article><small>Individuals</small><b>${esc(data.totals?.individuals || 0)}</b></article>
+      <article><small>Paid</small><b>${esc(data.totals?.paid || 0)}</b></article>
+    </div>
     <p id="online-now">Online now: schools ${online.school || 0}, students ${online.student || 0}, individuals ${online.individual || 0}, guests ${online.guest || 0}</p>
-    <p>Schools ${esc(data.totals?.schools)} · Students ${esc(data.totals?.students)} · Individuals ${esc(data.totals?.individuals)} · Payments ${esc(data.totals?.payments)} · Paid ${esc(data.totals?.paid)}</p>
     <p>Revenue: ${(data.revenue || []).map((r) => esc(r.currency) + " " + esc(r.total)).join(" · ") || "none yet"}</p>
     <h2>New sign-ups</h2><p>${(data.signups || []).map((s) => esc(s.day) + ": " + esc(s.n)).join(" · ") || "None in the last 30 days."}</p>
     <h2>Expiring plans</h2><p>${(data.expiring || []).map((s) => esc(s.label) + " · " + esc(s.paid_until)).join("<br>") || "None in the next 7 days."}</p>
     <label>Search<input id="admin-q" type="search"></label>
     <label>Show<select id="admin-filter"><option value="all">All</option><option value="schools">Schools</option><option value="students">Students</option><option value="individuals">Individuals</option><option value="payments">Payments</option></select></label>
-    <button type="button" id="admin-csv">Export CSV</button>
+    <button type="button" class="big" id="admin-csv">Export CSV</button>
     <div id="admin-lists"></div>
     <h2>Admin log</h2>${(data.log || []).map((row) => `<p>${esc(row.created_at)} · ${esc(row.action)} · ${esc(row.detail)}</p>`).join("") || "<p>No admin actions yet.</p>"}
   </section>`;
@@ -350,7 +561,9 @@ export function mountAccountBar() {
     bar.innerHTML = `<span>${esc(account.name || "Signed in")}</span><button type="button" id="sign-out">Sign out</button>`;
     nav.append(bar);
     bar.querySelector("#sign-out").onclick = () => signOut();
+    nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=profile">Profile</a>`);
     if (account.role === "school_admin") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=school">School</a>`);
+    if (account.role === "student") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=id-card">ID card</a>`);
     if (account.role === "platform_admin") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=admin">Admin</a>`);
     if (account.role === "individual" || account.role === "school_admin") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=pay">Plan</a>`);
   } else {

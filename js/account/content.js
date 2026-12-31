@@ -43,10 +43,13 @@ async function blobFor(path) {
     if (!neonReady()) throw new Error("Paid projects open after Neon is configured.");
     const sourceText = await rpc("paid_file", { path, student_token: session()?.studentToken || null });
     let source = String(sourceText || "");
-    const specs = [...source.matchAll(/(?:from\s*|import\s*\(\s*)["'](\.[^"']+)["']/g)].map((m) => m[1]);
-    for (const spec of new Set(specs)) {
+    const specs = [...new Set([...source.matchAll(/(?:from\s*|import\s*\(\s*)["'](\.[^"']+)["']/g)].map((m) => m[1]))];
+    const loaded = await Promise.all(specs.map(async (spec) => {
       const target = resolve(path, spec);
       const url = isPaidPath(target) ? await blobFor(target) : siteUrl(target);
+      return [spec, url];
+    }));
+    for (const [spec, url] of loaded) {
       source = source.split(`"${spec}"`).join(`"${url}"`).split(`'${spec}'`).join(`'${url}'`);
     }
     source = source.replace(/import\.meta\.url/g, JSON.stringify(siteUrl(path)));
