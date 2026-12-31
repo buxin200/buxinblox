@@ -1,5 +1,8 @@
 export async function fetchPorts() {
-  const r = await (await fetch("ports")).json();
+  const response = await fetch("ports");
+  const type = response.headers.get("content-type") || "";
+  if (!response.ok || !type.includes("application/json")) throw Error("The local helper is not running.");
+  const r = await response.json();
   if (r.error) throw Error(r.error);
   return r.ports;
 }

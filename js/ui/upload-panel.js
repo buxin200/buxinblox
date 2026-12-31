@@ -17,7 +17,7 @@ function updateUpload() {
   $("up").title = helperAvailable ? "" : "Start the local helper to upload. You can still download the code from View code.";
 }
 
-async function refreshPorts() {
+async function refreshPorts(showError = true) {
   status(0);
   try {
     const ports = await uploader.listPorts();
@@ -28,14 +28,14 @@ async function refreshPorts() {
   } catch (e) {
     helperAvailable = false;
     $("port").replaceChildren(new Option("No helper", ""));
-    say("Cannot list ports. Run server.py.\n" + e.message);
+    if (showError) say("Cannot list ports. Start the local helper, then refresh ports.");
   }
   updateUpload();
 }
 
 export function setupUploadPanel(getCode, onBoardChange, beforeUpload = null) {
   $("board").onchange = () => onBoardChange(selectedBoard());
-  $("ref").onclick = refreshPorts;
+  $("ref").onclick = () => refreshPorts(true);
   $("up").onclick = async () => {
     const c = getCode();
     if (!c.start) return say("Add a “when Arduino starts” block first.");
@@ -60,5 +60,5 @@ export function setupUploadPanel(getCode, onBoardChange, beforeUpload = null) {
   $("port").replaceChildren(new Option("Looking for boards…", ""));
   let asked = false;
   $("ref").addEventListener("click", () => { asked = true; });
-  setTimeout(() => { if (!asked) refreshPorts(); }, 2500);
+  setTimeout(() => { if (!asked) refreshPorts(false); }, 2500);
 }
