@@ -1,8 +1,8 @@
 body.pages {
   background:
-    radial-gradient(circle at 8% 12%, #ffc41f66, transparent 26%),
-    radial-gradient(circle at 92% 0%, #7eb6ff66, transparent 28%),
-    linear-gradient(180deg, #dce9fb, #eaf1fb 42%, #f7fbff);
+    radial-gradient(circle at 10% 8%, #ffe7a366, transparent 28%),
+    radial-gradient(circle at 90% 0%, #d9f0d866, transparent 26%),
+    linear-gradient(180deg, #fff8ee, #f6f3ec 46%, #fffdf8);
 }
 body.account-home .nav { display: flex; }
 .account-start, .account-card, .account-stage { width: min(100% - 32px, 760px); margin: 28px auto; }
@@ -13,18 +13,16 @@ body.account-home .nav { display: flex; }
 .account-card.wide, .account-stage.wide { width: min(100% - 32px, 1120px); }
 .account-hero, .account-banner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(180px, 0.8fr); gap: 18px; align-items: center; margin-bottom: 22px; }
 .account-banner {
-  padding: 22px; border-radius: 24px; color: #fff;
-  background: linear-gradient(135deg, #0b5fc4, #0b3d91 58%, #14265c);
-  box-shadow: inset 0 0 0 1px #ffffff22;
+  padding: 22px; border-radius: 24px; color: #14265c;
+  background: linear-gradient(180deg, #fffdf6, #fff3d2);
+  box-shadow: inset 0 0 0 1px #f0dfb0;
 }
-.account-banner .account-kicker, .account-banner .account-lead, .account-banner p { color: #e7f1ff; }
-.account-banner h1 { color: #fff; }
-.account-banner img, .account-hero img { width: 100%; max-height: 190px; object-fit: contain; filter: drop-shadow(0 12px 18px #04183366); }
-.account-banner.compact img { max-height: 150px; }
-.account-float { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.account-float img { max-height: 108px; animation: account-float 3.4s ease-in-out infinite; background: #041833; border-radius: 16px; padding: 8px; }
-.account-float img:nth-child(2) { animation-delay: .4s; }
-.account-float img:nth-child(3) { animation-delay: .8s; }
+.account-banner.simple { display: block; }
+.account-banner .account-kicker { color: #9a6b00; }
+.account-banner .account-lead, .account-banner p { color: #4d5874; }
+.account-banner h1 { color: #14265c; }
+.account-banner img, .account-hero img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 18px; background: #f4f1ea; }
+.account-banner.compact img { max-height: 160px; }
 .account-kicker { color: #0b5fc4; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; font-size: 13px; }
 .account-card h1, .account-start h1, .account-stage h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.08; margin: 6px 0 10px; }
 .account-lead { color: #3d527f; font-weight: 600; margin-bottom: 8px; }
@@ -33,25 +31,15 @@ body.account-home .nav { display: flex; }
 .account-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0; }
 .account-choices button, .account-card input, .account-card textarea, .account-card select, .account-card button, .account-stage button, .account-stage input, .account-stage textarea, .account-stage select { font: inherit; }
 .account-choices button {
-  min-height: 260px; border: 0; border-radius: 24px; background: linear-gradient(180deg, #ffffff, #e7f0fc);
+  min-height: 260px; border: 0; border-radius: 24px; background: linear-gradient(180deg, #ffffff, #fff6e4);
   color: #14265c; padding: 16px; text-align: left; cursor: pointer; display: grid; align-content: start; gap: 8px;
   box-shadow: 0 10px 22px #0b5fc41f, inset 0 0 0 1px #d5e3f6; transition: transform .2s ease, box-shadow .2s ease;
 }
 .account-choices button:hover, .account-choices button:focus-visible { transform: translateY(-8px) scale(1.01); box-shadow: 0 18px 28px #0b5fc433; }
-.account-choices img { width: 100%; height: 128px; object-fit: contain; border-radius: 16px; background: #f4f8ff; }
-.account-choices img.cutout, .cutout { background: #041833; }
+.account-choices img { width: 100%; height: 150px; object-fit: cover; border-radius: 16px; background: #f4f1ea; }
 .account-choices b { display: block; font-size: 26px; }
 .account-choices span { color: #3d527f; font-weight: 600; }
-.robot-gallery { margin-top: 8px; }
-.robot-gallery h2, .account-stage h2, .account-card h2 { margin: 18px 0 10px; }
-.robot-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
-.robot-tile {
-  margin: 0; padding: 10px; border-radius: 18px; background: #f4f8fe; text-align: center;
-  box-shadow: inset 0 0 0 1px #dce6f5; animation: account-rise .5s ease both;
-}
-.robot-tile.dark { background: #0b1d3d; color: #fff; }
-.robot-tile img { width: 100%; height: 88px; object-fit: contain; }
-.robot-tile figcaption { margin-top: 6px; font-size: 13px; font-weight: 800; }
+.account-stage h2, .account-card h2 { margin: 18px 0 10px; }
 .account-card label, .account-stage label { display: grid; gap: 6px; margin: 12px 0; font-weight: 700; }
 .account-card input, .account-card textarea, .account-stage input, .account-stage textarea, .account-stage select {
   min-height: 46px; border: 1px solid #b9c6de; border-radius: 12px; padding: 8px 12px; background: #fff;
@@ -67,9 +55,9 @@ body.account-home .nav { display: flex; }
   box-shadow: 0 10px 22px #0b5fc414, inset 0 0 0 1px #d5e3f6; transition: transform .2s ease;
 }
 .plan-grid article:hover { transform: translateY(-6px); }
-.plan-grid article.featured { background: linear-gradient(180deg, #0b5fc4, #0b3d91); color: #fff; }
-.plan-grid article.featured .account-kicker, .plan-grid article.featured span { color: #e7f1ff; }
-.plan-grid article.featured .big:not(.gold) { background: #fff; color: #0b3d91; }
+.plan-grid article.featured { background: linear-gradient(180deg, #fff4cc, #ffe08a); color: #14265c; }
+.plan-grid article.featured .account-kicker, .plan-grid article.featured span { color: #5c4a12; }
+.plan-grid article.featured .big:not(.gold) { background: #fff; color: #14265c; }
 .plan-price { font-size: 40px; font-weight: 800; line-height: 1; }
 .plan-grid .big, .account-card .big, .account-stage .big {
   min-height: 46px; border-radius: 12px; padding: 0 16px; background: #0b5fc4; color: #fff; font-weight: 800;
@@ -125,11 +113,9 @@ body.account-home .nav { display: flex; }
 .account-rise:nth-child(2) { animation-delay: .06s; }
 .account-rise:nth-child(3) { animation-delay: .12s; }
 @keyframes account-rise { from { transform: translateY(14px); } to { transform: none; } }
-@keyframes account-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @media (max-width: 799px) {
   .account-choices, .account-hero, .account-banner, .account-split, .school-stats, .school-add, .student-card, .profile-grid, .id-card-body { grid-template-columns: 1fr; }
-  .account-float img { max-height: 72px; }
   .account-banner { padding: 16px; }
   .student-actions { justify-content: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { .account-rise, .account-choices button, .account-float img, .plan-grid article, .robot-tile { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .account-rise, .account-choices button, .plan-grid article { animation: none; transition: none; } }

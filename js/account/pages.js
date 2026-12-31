@@ -19,25 +19,6 @@ function needNeon(pages) {
 
 const initials = (name) => String(name || "B").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "B";
 
-const ROBOTS = [
-  { src: "assets/images/robot-car.jpg", name: "Robot car", dark: false },
-  { src: "assets/images/robot-car-smart.jpg", name: "Smart car", dark: false },
-  { src: "assets/images/robot-car-obstacle.jpg", name: "Obstacle car", dark: false },
-  { src: "assets/images/robot-car-soccer.jpg", name: "Soccer car", dark: false },
-  { src: "assets/images/models/robots/line-follower.png", name: "Line follower", dark: true },
-  { src: "assets/images/models/robots/robot-arm.png", name: "Robot arm", dark: true },
-  { src: "assets/images/robotic-arm.jpg", name: "Arm lab", dark: false },
-  { src: "assets/images/models/robots/drone.png", name: "Drone", dark: true },
-  { src: "assets/images/models/robots/traffic-light.png", name: "Traffic light", dark: true },
-  { src: "assets/images/traffic-light.jpg", name: "Street light", dark: false },
-  { src: "assets/images/automatic-door.jpg", name: "Automatic door", dark: false },
-];
-
-function robotGallery() {
-  return `<div class="robot-gallery account-rise"><h2>Robots and projects</h2><div class="robot-row">${ROBOTS.map((robot, i) =>
-    `<figure class="robot-tile ${robot.dark ? "dark" : ""}" style="animation-delay:${i * 0.05}s"><img src="${robot.src}" alt="${esc(robot.name)}"><figcaption>${esc(robot.name)}</figcaption></figure>`).join("")}</div></div>`;
-}
-
 function ask(message, yes = "Yes") {
   return new Promise((resolve) => {
     document.querySelector(".ask-overlay")?.remove();
@@ -57,24 +38,16 @@ export function showStart(pages) {
   document.body.classList.add("pages", "account-home");
   document.body.classList.remove("at-home");
   pages.innerHTML = `<section class="account-stage wide account-rise">
-    <div class="account-banner">
-      <div>
-        <p class="account-kicker">Build • Learn • Innovate</p>
-        <h1>Who is using BuxinBlox?</h1>
-        <p class="account-lead">Choose a school, your own account, or a guest visit. Then build robots, circuits and drones.</p>
-      </div>
-      <div class="account-float" aria-hidden="true">
-        <img src="assets/images/models/robots/line-follower.png" alt="">
-        <img src="assets/images/models/robots/drone.png" alt="">
-        <img src="assets/images/models/robots/robot-arm.png" alt="">
-      </div>
+    <div class="account-banner simple">
+      <p class="account-kicker">Build • Learn • Innovate</p>
+      <h1>Who is using BuxinBlox?</h1>
+      <p class="account-lead">Choose a school, your own account, or a guest visit. Then build robots, circuits and drones.</p>
     </div>
     <div class="account-choices">
-      <button type="button" class="account-rise" data-choice="school"><img src="assets/images/robot-car.jpg" alt=""><b>School</b><span>Register the school, add students, and print their ID cards.</span></button>
-      <button type="button" class="account-rise" data-choice="individual"><img class="cutout" src="assets/images/models/robots/drone.png" alt=""><b>Individual</b><span>Create your account with your name and country, then choose a plan.</span></button>
-      <button type="button" class="account-rise" data-choice="guest"><img src="assets/images/traffic-light.jpg" alt=""><b>Guest</b><span>Try Breadboard Lab, Traffic Light and two free lessons.</span></button>
+      <button type="button" class="account-rise" data-choice="school"><img src="assets/images/models/environments/track-oval.png" alt="Line follower"><b>School</b><span>Register the school, add students, and print their ID cards.</span></button>
+      <button type="button" class="account-rise" data-choice="individual"><img src="assets/images/models/drone-worlds/green-park.jpg" alt="Drone in the park"><b>Individual</b><span>Create your account with your name and country, then choose a plan.</span></button>
+      <button type="button" class="account-rise" data-choice="guest"><img src="assets/images/traffic-light.jpg" alt="Traffic light"><b>Guest</b><span>Try Breadboard Lab, Traffic Light and two free lessons.</span></button>
     </div>
-    ${robotGallery()}
     <p class="account-links"><a href="index.html?page=signin">Sign in</a> · <a href="index.html?page=reset">Forgot password</a></p>
   </section>`;
   pages.querySelectorAll("[data-choice]").forEach((b) => {
@@ -102,7 +75,7 @@ function registerShell(kicker, title, lead, image, formHtml, extra) {
         <h1>${title}</h1>
         <p class="account-lead">${lead}</p>
       </div>
-      <img class="${image.endsWith(".png") ? "cutout" : ""}" src="${image}" alt="">
+      <img src="${image}" alt="">
     </div>
     <div class="account-form-panel"><form>${formHtml}<button class="big gold" type="submit">Create account</button><p class="account-error" hidden></p></form>${extra}</div>
   </div></section>`;
@@ -110,7 +83,7 @@ function registerShell(kicker, title, lead, image, formHtml, extra) {
 
 export function showIndividualRegister(pages) {
   if (needNeon(pages)) return;
-  pages.innerHTML = registerShell("Individual", "Create an individual account", "Enter your name, country, email and password. After you register, choose a plan before the lessons open.", "assets/images/models/robots/drone.png", `
+  pages.innerHTML = registerShell("Individual", "Create an individual account", "Enter your name, country, email and password. After you register, choose a plan before the lessons open.", "assets/images/models/drone-worlds/green-park.jpg", `
     <label>Your name<input name="name" required autocomplete="name"></label>
     <label>Country<input name="country" required autocomplete="country-name" list="country-list"></label>
     <datalist id="country-list"><option>Gambia</option><option>Senegal</option><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>United Kingdom</option><option>United States</option></datalist>
@@ -133,7 +106,7 @@ export function showIndividualRegister(pages) {
 
 export function showSchoolRegister(pages) {
   if (needNeon(pages)) return;
-  pages.innerHTML = registerShell("School", "Register a school", "Create the school account, then add students and their ID cards. After registration, choose a school plan.", "assets/images/robot-car.jpg", `
+  pages.innerHTML = registerShell("School", "Register a school", "Create the school account, then add students and their ID cards. After registration, choose a school plan.", "assets/images/models/environments/track-oval.png", `
     <label>School name<input name="name" required></label>
     <label>Address<input name="address" required></label>
     <label>Email<input name="email" type="email" required></label>
@@ -158,7 +131,7 @@ export function showSignIn(pages) {
   if (needNeon(pages)) return;
   pages.innerHTML = `<section class="account-stage account-rise"><div class="account-banner compact">
     <div><p class="account-kicker">Welcome back</p><h1>Sign in</h1><p class="account-lead">Schools and individuals use email. Students use the school code, name and student ID.</p></div>
-    <img class="cutout" src="assets/images/models/robots/robot-arm.png" alt="Robot arm"></div>
+    <img src="assets/images/robotic-arm.jpg" alt="Robot arm"></div>
     <div class="account-tabs"><button type="button" data-tab="email" class="on">Email</button><button type="button" data-tab="student">Student</button></div>
     <form data-form="email"><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required></label><button class="big gold">Sign in</button></form>
     <form data-form="student" hidden><label>School code<input name="schoolCode" required></label><label>Student name<input name="name" required></label><label>Student ID<input name="studentId" required></label><button class="big gold">Sign in</button></form>
@@ -260,7 +233,7 @@ export async function showPay(pages) {
       <p class="account-lead">Each payment gives 30 days. There is no automatic charge.</p>
       <p>Current plan: <b>${esc(account.plan || (account.paid ? "Individual" : "none"))}</b> · Renewal: ${esc(account.paidUntil ? String(account.paidUntil).slice(0, 10) : "not paid")}</p>
     </div>
-    <img class="${school ? "" : "cutout"}" src="${school ? "assets/images/robot-car.jpg" : "assets/images/models/robots/drone.png"}" alt="">
+    <img src="${school ? "assets/images/models/environments/track-oval.png" : "assets/images/models/drone-worlds/green-park.jpg"}" alt="">
     </div>
     <div class="plan-grid">${list.map((p, i) => `<article class="account-rise ${i === list.length - 1 && school ? "featured" : i === 0 && !school ? "featured" : ""}">
       <p class="account-kicker">${p.seats ? p.seats + (p.seats === 1 ? " seat" : " seats") : "Unlimited"}</p>
@@ -375,7 +348,7 @@ export async function showSchool(pages) {
       <h1>${esc(account.name)}</h1>
       <p class="account-lead">Each student has their own ID. View the ID card, or reset only that one student.</p>
     </div>
-    <img src="assets/images/robot-car.jpg" alt="Robot car"></div>
+    <img src="assets/images/models/environments/track-oval.png" alt="Line follower"></div>
     <div class="school-stats">
       <article><small>School code</small><b>${esc(account.schoolCode)}</b></article>
       <article><small>Plan</small><b>${esc(account.plan || "none")}</b></article>
@@ -490,7 +463,7 @@ export async function showAdmin(pages) {
   pages.innerHTML = `<section class="account-stage wide account-rise"><div class="account-banner compact">
     <div><p class="account-kicker">Admin profile</p><h1>Platform admin</h1>
     <p class="account-lead">${esc(account.name || account.email || "Admin")} · ${esc(account.email || "")}</p></div>
-    <img class="cutout" src="assets/images/models/robots/robot-arm.png" alt=""></div>
+    <img src="assets/images/robotic-arm.jpg" alt="Robot arm"></div>
     <div class="school-stats">
       <article><small>Schools</small><b>${esc(data.totals?.schools || 0)}</b></article>
       <article><small>Students</small><b>${esc(data.totals?.students || 0)}</b></article>
