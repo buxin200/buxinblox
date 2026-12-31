@@ -220,22 +220,104 @@ async function paymentHistory(account) {
   return data || [];
 }
 
+async function startPayment(plan, provider, err) {
+  err.hidden = false;
+  err.textContent = "Preparing payment";
+  for (let i = 0; i < 8; i++) {
+    try {
+      const started = await api("/api/pay/start", { method: "POST", body: { plan, provider } });
+      location.href = started.url;
+      return;
+    } catch (e) {
+      err.textContent = i < 7 ? "Preparing payment" : e.message;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+}
+
+function checkoutForm(plan) {
+  if (plan === "individual") {
+    return `<form data-checkout="individual">
+      <h2>Your details</h2>
+      <p>Enter your details to create the account. Then payment opens for the $5 plan.</p>
+      <label>Your name<input name="name" required autocomplete="name"></label>
+      <label>Country<input name="country" required autocomplete="country-name" list="pay-country-list"></label>
+      <datalist id="pay-country-list"><option>Gambia</option><option>Senegal</option><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>United Kingdom</option><option>United States</option></datalist>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Password<input name="password" type="password" required autocomplete="new-password"></label>
+      <button class="big gold" type="submit">Create account and pay</button>
+      <p class="account-error" hidden></p>
+      <p><a href="index.html?page=signin">Already have an account? Sign in</a></p>
+    </form>`;
+  }
+  return `<form data-checkout="school">
+    <h2>School details</h2>
+    <p>Enter the school details to create the account. Then payment opens for the chosen plan.</p>
+    <label>School name<input name="name" required></label>
+    <label>Address<input name="address" required></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Phone<input name="phone" required></label>
+    <label>Country<input name="country" required list="pay-country-list"></label>
+    <datalist id="pay-country-list"><option>Gambia</option><option>Senegal</option><option>Ghana</option><option>Nigeria</option><option>Kenya</option><option>United Kingdom</option><option>United States</option></datalist>
+    <label>Password<input name="password" type="password" required autocomplete="new-password"></label>
+    <button class="big gold" type="submit">Create school account and pay</button>
+    <p class="account-error" hidden></p>
+    <p><a href="index.html?page=signin">Already registered? Sign in</a></p>
+  </form>`;
+}
+
+async function openAccountForPay(form, plan) {
+  const data = Object.fromEntries(new FormData(form));
+  if (plan === "individual") {
+    if (!String(data.name || "").trim() || !String(data.country || "").trim()) throw new Error("Enter your name and country.");
+    try { await signUpIndividual(data.email, data.password, data.name.trim(), data.country.trim()); }
+    catch (created) {
+      try { await signInEmail(data.email, data.password); }
+      catch { throw created; }
+    }
+    setChoice("individual");
+  } else {
+    try { await signUpSchool(data); }
+    catch (created) {
+      try { await signInEmail(data.email, data.password); }
+      catch { throw created; }
+    }
+    setChoice("school");
+  }
+  const account = session()?.account || await refreshAccount();
+  if (!account) throw new Error("The account could not be opened.");
+  if (plan === "individual" && account.role !== "individual") throw new Error("The $5 plan is for an individual account.");
+  if (plan !== "individual" && account.role !== "school_admin") throw new Error("This plan is for a school account.");
+  mountAccountBar();
+  return account;
+}
+
 export async function showPay(pages) {
   const account = session()?.account || await refreshAccount();
-  if (!account) { go("?page=signin"); return; }
-  const school = account.role === "school_admin";
-  const list = school ? PLANS.filter((p) => p.id !== "individual") : PLANS.filter((p) => p.id === "individual");
-  const history = await paymentHistory(account);
+  if (account?.role === "platform_admin") { go(""); return; }
+  if (account?.role === "student") {
+    pages.innerHTML = `<section class="account-stage account-rise"><div class="account-banner simple">
+      <p class="account-kicker">Plans</p>
+      <h1>Your school plan opens Pro</h1>
+      <p class="account-lead">Pro lessons and robots open when the school plan is active. Ask your school to renew the plan.</p>
+    </div>
+    <p class="account-links"><a href="index.html">Back</a></p></section>`;
+    return;
+  }
+  const school = account?.role === "school_admin";
+  const guest = !account;
+  const list = guest ? PLANS : school ? PLANS.filter((p) => p.id !== "individual") : PLANS.filter((p) => p.id === "individual");
+  const history = account ? await paymentHistory(account) : [];
   pages.innerHTML = `<section class="account-stage wide account-rise"><div class="account-banner">
     <div>
-      <p class="account-kicker">${school ? "School plan" : "Individual plan"}</p>
+      <p class="account-kicker">${school ? "School plan" : "Plans"}</p>
       <h1>${school ? "Choose a school plan" : "Choose your plan"}</h1>
-      <p class="account-lead">Each payment gives 30 days. There is no automatic charge.</p>
-      <p>Current plan: <b>${esc(account.plan || (account.paid ? "Individual" : "none"))}</b> · Renewal: ${esc(account.paidUntil ? String(account.paidUntil).slice(0, 10) : "not paid")}</p>
+      <p class="account-lead">The individual plan is $5. Each payment gives 30 days. There is no automatic charge.</p>
+      <p>Current plan: <b>${esc(account?.plan || (account?.paid ? "Individual" : "none"))}</b> · Renewal: ${esc(account?.paidUntil ? String(account.paidUntil).slice(0, 10) : "not paid")}</p>
     </div>
     <img src="${school ? "assets/images/models/environments/track-oval.png" : "assets/images/models/drone-worlds/green-park.jpg"}" alt="">
     </div>
-    <div class="plan-grid">${list.map((p, i) => `<article class="account-rise ${i === list.length - 1 && school ? "featured" : i === 0 && !school ? "featured" : ""}">
+    <div class="plan-grid">${list.map((p, i) => `<article class="account-rise ${(!guest && school && i === list.length - 1) || ((!school) && i === 0) ? "featured" : ""}">
       <p class="account-kicker">${p.seats ? p.seats + (p.seats === 1 ? " seat" : " seats") : "Unlimited"}</p>
       <b>${esc(p.label)}</b>
       <span class="plan-price">$${esc(p.usd)}</span>
@@ -245,8 +327,9 @@ export async function showPay(pages) {
       <button class="big" type="button" data-plan="${p.id}" data-pay="paypal">Pay with PayPal</button>
       <button class="big gold" type="button" data-plan="${p.id}" data-pay="modem">Pay with Modem Pay</button>
     </article>`).join("")}</div>
-    <h2>Payment history</h2>
-    <ul class="pay-history">${history.map((p) => `<li>${esc(p.created_at)} · ${esc(p.plan)} · ${esc(p.provider)} · ${esc(p.currency)} ${esc(p.amount)} · ${esc(p.status)}</li>`).join("") || "<li>No payments yet.</li>"}</ul>
+    <div id="pay-checkout" class="account-form-panel" hidden></div>
+    ${account ? `<h2>Payment history</h2>
+    <ul class="pay-history">${history.map((p) => `<li>${esc(p.created_at)} · ${esc(p.plan)} · ${esc(p.provider)} · ${esc(p.currency)} ${esc(p.amount)} · ${esc(p.status)}</li>`).join("") || "<li>No payments yet.</li>"}</ul>` : `<p class="account-links"><a href="index.html?page=signin">Already have an account? Sign in</a></p>`}
     <p class="account-error" hidden></p></section>`;
   api("/api/plans", { token: false }).then((data) => {
     const byId = Object.fromEntries((data.plans || []).map((p) => [p.id, p]));
@@ -256,21 +339,33 @@ export async function showPay(pages) {
       if (line) line.textContent = plan?.gmd ? "GMD " + plan.gmd : "GMD price not set";
     });
   }).catch(() => {});
-  api("/api/pay/reconcile", { method: "POST", body: {} }).catch(() => {});
+  if (account) api("/api/pay/reconcile", { method: "POST", body: {} }).catch(() => {});
+  let pending = null;
+  const bindCheckout = () => {
+    const form = pages.querySelector("#pay-checkout form");
+    if (!form || !pending) return;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const err = form.querySelector(".account-error");
+      err.hidden = true;
+      try {
+        await openAccountForPay(form, pending.plan);
+        await startPayment(pending.plan, pending.provider, err);
+      } catch (ex) { err.hidden = false; err.textContent = ex.message; }
+    };
+  };
   pages.querySelectorAll("[data-pay]").forEach((b) => b.onclick = async () => {
     const err = pages.querySelector(".account-error");
-    err.hidden = false;
-    err.textContent = "Preparing payment";
-    for (let i = 0; i < 8; i++) {
-      try {
-        const started = await api("/api/pay/start", { method: "POST", body: { plan: b.dataset.plan, provider: b.dataset.pay } });
-        location.href = started.url;
-        return;
-      } catch (e) {
-        err.textContent = i < 7 ? "Preparing payment" : e.message;
-        await new Promise((r) => setTimeout(r, 2000));
-      }
+    if (!session()?.account) {
+      pending = { plan: b.dataset.plan, provider: b.dataset.pay };
+      const box = pages.querySelector("#pay-checkout");
+      box.hidden = false;
+      box.innerHTML = checkoutForm(pending.plan);
+      bindCheckout();
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
     }
+    await startPayment(b.dataset.plan, b.dataset.pay, err);
   });
 }
 
@@ -538,8 +633,9 @@ export function mountAccountBar() {
     if (account.role === "school_admin") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=school">School</a>`);
     if (account.role === "student") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=id-card">ID card</a>`);
     if (account.role === "platform_admin") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=admin">Admin</a>`);
-    if (account.role === "individual" || account.role === "school_admin") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=pay">Plan</a>`);
+    if (account.role === "individual" || account.role === "school_admin") nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=pay">${account.paid ? "Plan" : "Upgrade"}</a>`);
   } else {
+    nav.insertAdjacentHTML("afterbegin", `<a data-account-link href="index.html?page=pay">Upgrade</a>`);
     bar.innerHTML = `<a href="index.html?page=signin">Sign in</a>`;
     nav.append(bar);
   }

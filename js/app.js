@@ -121,7 +121,7 @@ async function startPages(page) {
   markNav(page);
   const params = new URLSearchParams(location.search);
   if (page === "parts") {
-    if (guestLocked("pro")) { lockPage(pages, "Parts are Pro. Sign in to open them."); return; }
+    if (guestLocked("pro")) { lockPage(); return; }
     const [{ showParts }] = await Promise.all([import("./ui/pages.js"), loadThree()]);
     await showParts($("pages"), params.get("part"));
     return;
@@ -137,11 +137,8 @@ async function startPages(page) {
   else flow.showFlowHome($("pages"));
 }
 
-function lockPage(pages, text) {
-  document.body.classList.add("pages");
-  $("work").hidden = true;
-  $("pages").hidden = false;
-  pages.innerHTML = `<section class="account-card"><h1>Pro</h1><p>${text}</p><a class="big gold" href="index.html?page=signin">Sign in</a></section>`;
+function lockPage() {
+  location.replace("index.html?page=pay");
 }
 
 async function start() {
@@ -189,14 +186,14 @@ async function start() {
     else await showAdmin(pages);
     return;
   }
-  checking.catch(() => {});
+  await checking.catch(() => {});
   if (builtId) {
-    if (guestLocked("pro")) { lockPage(pages, "Saved robots need a paid account."); return; }
+    if (guestLocked("pro")) { lockPage(); return; }
     await openWorkspace(`built-${builtId}`, ids, builtId);
     return;
   }
   if (requested && ids.includes(requested)) {
-    if (!FREE.has(requested) && guestLocked("pro")) { lockPage(pages, "This project is Pro. Sign in to open it."); return; }
+    if (!FREE.has(requested) && guestLocked("pro")) { lockPage(); return; }
     await openWorkspace(requested, ids);
     return;
   }
@@ -210,7 +207,7 @@ async function start() {
     return;
   }
   if (page === "drone") {
-    if (guestLocked("pro")) { lockPage(pages, "Build a Drone is Pro. Sign in to open it."); return; }
+    if (guestLocked("pro")) { lockPage(); return; }
     await openDrone(ids, params);
     return;
   }
@@ -219,7 +216,7 @@ async function start() {
     return;
   }
   if (page === "create" || page === "my-robots") {
-    if (guestLocked("pro")) { lockPage(pages, "This page is Pro. Sign in to open it."); return; }
+    if (guestLocked("pro")) { lockPage(); return; }
   }
   await startPages(["projects", "create", "my-robots", "parts"].includes(page) ? page : "home");
 }

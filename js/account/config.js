@@ -1,10 +1,9 @@
-// Public addresses only. DATABASE_URL and payment secrets stay on Render.
-// Paste the Neon Auth URL and Data API URL from the Neon Console. They are not secrets.
-export const NEON_AUTH_URL = "https://ep-aged-cloud-bfg82k6l.neonauth.c-5.us-west-2.aws.neon.tech/neondb/auth";
-export const NEON_DATA_API_URL = "https://ep-aged-cloud-bfg82k6l.apirest.c-5.us-west-2.aws.neon.tech/neondb/rest/v1";
+// Public addresses only. DATABASE_URL and payment secrets stay on the Neon Function.
+// These URLs are not secrets.
+export const NEON_AUTH_URL = "https://ep-curly-glade-bod0d7hf.neonauth.c-11.us-east-2.aws.neon.tech/neondb/auth";
+export const NEON_DATA_API_URL = "https://ep-curly-glade-bod0d7hf.apirest.c-11.us-east-2.aws.neon.tech/neondb/rest/v1";
 
-const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-export const API_BASE = local ? "http://127.0.0.1:8020" : "https://buxinblox-api.onrender.com";
+export const API_BASE = "https://br-lively-hat-bo3p71vj-pay.compute.c-11.us-east-2.aws.neon.tech";
 
 export function neonReady() {
   return Boolean(NEON_AUTH_URL && NEON_DATA_API_URL);

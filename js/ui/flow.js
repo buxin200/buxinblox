@@ -10,7 +10,7 @@ import { paid, session } from "../account/session.js";
 const FREE = new Set(["traffic-light", "blinking-led", "night-light"]);
 const locked = () => !(paid() || session()?.account?.role === "platform_admin");
 const lockCard = (html, pro) => pro && locked()
-  ? `<div class="pro-lock">${html.replace("<a ", "<a aria-disabled=\"true\" ").replace(/href="[^"]*"/, 'href="index.html?page=signin"')}<span class="pro-badge">Pro</span></div>`
+  ? `<div class="pro-lock">${html.replace("<a ", "<a aria-disabled=\"true\" ").replace(/href="[^"]*"/, 'href="index.html?page=pay"')}<span class="pro-badge">Pro</span></div>`
   : html;
 
 const back = `<div class="flow-foot"><a class="flow-btn" href="index.html">← Back</a></div>`;

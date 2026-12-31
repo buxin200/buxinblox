@@ -13,7 +13,14 @@ LIVE = flag("ENABLE_LIVE_PAYMENTS")
 TOKEN_SECRET = env("TOKEN_SECRET")
 NEON_AUTH_URL = env("NEON_AUTH_URL")
 FRONTEND_URL = env("FRONTEND_URL", "http://127.0.0.1:8000").rstrip("/")
-ORIGINS = [o.strip().rstrip("/") for o in env("FRONTEND_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000").split(",") if o.strip()]
+SITE_ORIGINS = [
+    "https://buxin200.github.io",
+    "http://localhost:8016",
+    "http://127.0.0.1:8016",
+]
+ORIGINS = list(dict.fromkeys(
+    SITE_ORIGINS + [o.strip().rstrip("/") for o in env("FRONTEND_ORIGINS", "").split(",") if o.strip()]
+))
 
 PLANS = {
     "individual": {"usd": "5.00", "seats": 1, "label": "Individual"},
